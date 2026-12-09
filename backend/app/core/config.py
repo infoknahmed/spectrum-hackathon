@@ -28,6 +28,7 @@ class Settings(BaseSettings):
         """Pydantic Settings config."""
 
         env_file = ".env"
+        extra = "ignore"
 
 
 settings = Settings()  # type: ignore[assignment]

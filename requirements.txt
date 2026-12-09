@@ -1,0 +1,11 @@
+# Dependencies added by the OpsPilot backend build (runtime already installed).
+pytest
+ruff
+psycopg[binary]
+
+# Added for the L3 security/migrations work.
+alembic
+litellm
+python-dotenv
+pydantic-settings
+slowapi
