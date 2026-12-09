@@ -1,0 +1,4 @@
+# Dependencies added by the OpsPilot backend build (runtime already installed).
+pytest
+ruff
+psycopg[binary]
