@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: opspilot-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    # The Dockerfile installs the repo-root requirements.txt, so the build
+    # context must be the repository root rather than ./backend.
+    dockerContext: .
+    healthCheckPath: /docs
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: ENVIRONMENT
+        value: production
+      # Generated once by Render and kept out of the repository.
+      - key: JWT_SECRET
+        generateValue: true
+      # Set this in the Render dashboard, e.g.
+      # postgresql+psycopg://user:password@host:5432/dbname
+      - key: DATABASE_URL
+        sync: false

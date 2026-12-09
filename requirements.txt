@@ -9,3 +9,12 @@ litellm
 python-dotenv
 pydantic-settings
 slowapi
+
+# Runtime dependencies: the Docker image installs this file from
+# scratch, so the web stack has to be listed explicitly.
+fastapi
+uvicorn[standard]
+sqlalchemy
+pydantic
+python-jose[cryptography]
+passlib[bcrypt]
