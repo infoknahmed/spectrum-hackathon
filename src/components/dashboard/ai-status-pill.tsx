@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Pulse, AlertCircle, XCircle, Globe } from "lucide-react";
+import { XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type AiHealthStatus = {
@@ -35,11 +35,11 @@ export function AiStatusPill({ className }: AiStatusPillProps = {}) {
   const statusClassMap = {
     ok: "bg-green-500/20 text-green-400",
     degraded: "bg-amber-500/20 text-amber-400",
-    down: "bg-red-500/20 text-red-400",
+    down: "bg-red-500/20 text-red-500",
   };
 
   const dotClassMap = {
-    ok: "animate-pulse bg-green-500",
+    ok: "bg-green-500",
     degraded: "bg-amber-500",
     down: "bg-red-500",
   };
@@ -47,7 +47,7 @@ export function AiStatusPill({ className }: AiStatusPillProps = {}) {
   if (isLoading) {
     return (
       <div className="flex items-center gap-3">
-        <div className="w-3 h-3 rounded-full animate-pulse bg-muted/50" />
+        <div className="w-3 h-3 rounded-full bg-muted/50" />
         <span className="text-muted-foreground">Checking AI status...</span>
       </div>
     );

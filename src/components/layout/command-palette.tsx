@@ -1,130 +1,147 @@
 "use client";
 
-import { useState, useEffect, useKeyboardShortcut } from "react";
-import { cmdk } from "@/components/ui/cmdk";
-import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
-import { XIcon } from "lucide-react";
-import { SearchIcon } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import {
+  LayoutDashboard,
+  Bot,
+  ScrollText,
+  Settings,
+  Search,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 
 type Command = {
   value: string;
   label: string;
-  onSelect: () => void;
-  icon?: React.ComponentType;
+  icon: LucideIcon;
+  href?: string;
+  onSelect?: () => void;
 };
 
-export const CommandPalette = ({
-  className,
-}: {
-  className?: string;
-}) => {
+export function CommandPalette({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const router = useRouter();
 
-  // Keyboard shortcut: Ctrl+K or Cmd+K
+  // Keyboard shortcut: Ctrl+K or Cmd+K toggles, Escape closes
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen(true);
+        setOpen((prev) => !prev);
+      }
+      if (e.key === "Escape") {
+        setOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const commands: Command[] = [
-    { value: "d", label: "Dashboard", onSelect: () => setOpen(false) },
-    { value: "a", label: "Agents", onSelect: () => setOpen(false) },
-    { value: "l", label: "Logs", onSelect: () => setOpen(false) },
-    { value: "s", label: "Settings", onSelect: () => setOpen(false) },
-    { value: "f", label: "Find", onSelect: () => {} },
-    { value: "h", label: "Help", onSelect: () => {} },
-  ];
+  const commands: Command[] = useMemo(
+    () => [
+      {
+        value: "dashboard",
+        label: "Dashboard",
+        icon: LayoutDashboard,
+        href: "/dashboard",
+        onSelect: () => setOpen(false),
+      },
+      {
+        value: "agents",
+        label: "Agents",
+        icon: Bot,
+        href: "/dashboard/agent",
+        onSelect: () => setOpen(false),
+      },
+      {
+        value: "logs",
+        label: "Logs",
+        icon: ScrollText,
+        href: "/dashboard",
+        onSelect: () => setOpen(false),
+      },
+      {
+        value: "settings",
+        label: "Settings",
+        icon: Settings,
+        href: "/settings",
+        onSelect: () => setOpen(false),
+      },
+    ],
+    []
+  );
+
+  const filtered = commands.filter((c) =>
+    c.label.toLowerCase().includes(query.trim().toLowerCase())
+  );
+
+  if (!open) return null;
+
+  const handleSelect = (command: Command) => {
+    command.onSelect?.();
+    if (command.href) router.push(command.href);
+    setOpen(false);
+    setQuery("");
+  };
 
   return (
-    <motion.div
-      className={cn(
-        "fixed top-0 left-0 right-0 bottom-0 z-50",
-        className
-      )}
+    <div
+      className={`fixed inset-0 z-50 ${className ?? ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command palette"
     >
       <div
-        className={cn(
-          "absolute inset-0 bg-black/40 data-[state=closed]:animate-out data-[state=open]:animate-in",
-          "data-[state=open]:duration-500",
-          "data-[state=closed]:duration-300"
-        )}
+        className="absolute inset-0 bg-black/60"
+        onClick={() => setOpen(false)}
       />
 
-      <motion.div
-        className={cn(
-          "relative z-50 w-full max-w-md mx-auto",
-          "data-[state=open]:animate-in",
-          "data-[state=closed]:animate-out",
-          "data-[state=closed]:duration-300"
-        )}
-      >
-        <cmdk.Root
-          open={open}
-          onOpenChange={setOpen}
-          className="z-50"
-        >
-          <cmdk.Trigger
-            asChild
-            className="hidden"
+      <div className="relative z-50 mx-auto mt-24 w-full max-w-md rounded-xl border border-border bg-popover p-4 text-popover-foreground shadow-2xl">
+        <div className="mb-4 flex items-center justify-between">
+          <span className="text-xl font-bold">Command Palette</span>
+          <button
+            onClick={() => setOpen(false)}
+            className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            aria-label="Close command palette"
           >
-            {/* Trigger is hidden, we use the keyboard shortcut instead */}
-          </cmdk.Trigger>
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-          <cmdk.Portal>
-            <cmdk.Overlay
-              className="fixed inset-0 bg-black/40"
-            />
-            <cmdk.Content
-              className={cn(
-                "relative w-full max-h-[80vh] overflow-y-auto rounded-2xl bg-popover p-6 shadow-xl transform overflow-hidden outline-none sm:max-w-sm",
-                "data-[state=open]:animate-in",
-                "data-[state=closed]:animate-out",
-                "data-[state=closed]:duration-300"
-              )}
-            >
-              <cmdk.Header className="flex items-center justify-between mb-4">
-                <cmdk.Title className="text-xl font-bold">Command Palette</cmdk.Title>
-                <cmdk.Close className="text-muted-foreground">
-                  <XIcon size="16" className="transition-transform" />
-                </cmdk.Close>
-              </cmdk.Header>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            autoFocus
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Select a command or start typing..."
+            className="w-full rounded-md border border-input bg-transparent py-2 pl-9 pr-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
 
-              <cmdk.Input
-                placeholder="Select a command or start typing..."
-                className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm placeholder-text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-              <cmdk.Items>
-                {commands.map((command) => (
-                  <cmdk.Item
-                    key={command.value}
-                    onSelect={command.onSelect}
-                  >
-                    <cmdk.ItemContent>
-                      <div className="flex items-center gap-3">
-                        {command.icon && (
-                          <command.icon className="w-4 h-4" />
-                        )}
-                        <span className="font-medium">{command.label}</span>
-                      </div>
-                    </cmdk.ItemContent>
-                  </cmdk.Item>
-                ))}
-              </cmdk.Items>
-
-              <cmdk.EmptyState>
-                No commands found. Try pressing Ctrl+K again.
-              </cmdk.EmptyState>
-            </cmdk.Content>
-          </cmdk.Portal>
-        </cmdk.Root>
-      </motion.div>
-    </motion.div>
+        <div className="mt-2 space-y-1">
+          {filtered.length === 0 ? (
+            <p className="px-2 py-3 text-sm text-muted-foreground">
+              No commands found. Try pressing Ctrl+K again.
+            </p>
+          ) : (
+            filtered.map((command) => (
+              <button
+                key={command.value}
+                onClick={() => handleSelect(command)}
+                className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+              >
+                <command.icon className="h-4 w-4 shrink-0" />
+                <span className="font-medium">{command.label}</span>
+              </button>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
   );
-};
+}

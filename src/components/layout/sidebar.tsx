@@ -1,106 +1,64 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Menu, X, ChevronDown, LogOut, Settings, Shield, Folder, Users } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
+import {
+  LayoutDashboard,
+  Bot,
+  ScrollText,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 
 type SidebarItem = {
   key: string;
   label: string;
-  icon: React.ComponentType;
-  href?: string;
+  icon: LucideIcon;
+  href: string;
 };
 
 const menuItems: SidebarItem[] = [
-  { key: "dashboard", label: "Dashboard", icon: ChevronDown, href: "/" },
-  { key: "agents", label: "Agents", icon: Users, href: "/agents" },
-  { key: "logs", label: "Logs", icon: Folder, href: "/logs" },
-  { key: "settings", label: "Settings", icon: Settings, href: "/settings" },
+  { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
+  { key: "agents", label: "Agents", icon: Bot, href: "/dashboard/agent" },
+  { key: "logs", label: "Logs", icon: ScrollText, href: "/dashboard" },
 ];
 
-export const Sidebar = () => {
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setCollapsed(window.innerWidth < 768);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
+export function Sidebar() {
+  const pathname = usePathname();
 
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 h-full bg-sidebar text-sidebar-foreground shadow-2xl z-50",
-        collapsed ? "width-16" : "width-64",
-        "transition-colors"
-      )}
-    >
-      <div className="flex items-center justify-between padding px-6 pt-8">
-        <motion.h2
-          className="text-lg font-bold tracking-wider"
-          initial="initial"
-          animate="animate"
-          variants={{
-            initial: { opacity: 0, x: -20 },
-            animate: { opacity: 1, x: 0, transition: { duration: 0.3 } },
-          }}
-        >
-          {collapsed ? "" : "Dashboard"}
-        </motion.h2>
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="p-2 rounded-md hover:bg-accent/10"
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {collapsed ? <X size="20" /> : <Menu size="20" />}
-        </button>
+    <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 flex-col border-r border-border bg-background text-foreground shadow-sm md:flex">
+      <div className="flex items-center gap-2 px-4 pt-6 pb-4">
+        <Wallet className="h-5 w-5 text-emerald-500" />
+        <h2 className="text-lg font-bold tracking-wider">CashFlow OS</h2>
       </div>
 
-      <motion.nav
-        className="flex flex-col space-y-1 px-2 pt-2 h-full"
-        style={{
-          width: collapsed ? "16rem" : "64rem",
-          transition: "width 0.4s cubic-bezier(0.4, 0, 0.2, 1)",
-        }}
-        animateIn={{opacity: 1, x: 0}}
-        animateOut={{opacity: 0, x: -20}}
-        transition={{duration: 0.3}}
-      >
-        {menuItems.map((item) => (
-          <motion.div
-            key={item.key}
-            className="group flex items-center rounded-md px-3 py-2 text-sm font-medium"
-          >
-            <item.icon
+      <nav className="flex flex-col space-y-1 px-2">
+        {menuItems.map((item) => {
+          const isActive =
+            item.href === "/dashboard"
+              ? pathname === "/dashboard"
+              : pathname.startsWith(item.href);
+          return (
+            <Link
+              key={item.key}
+              href={item.href}
               className={cn(
-                "w-4 h-4 shrink-0 mr-2",
-                collapsed ? "order-first block" : "hidden"
-              )}
-            />
-            <span
-              className={cn(
-                "flex-1",
-                collapsed ? "opacity-0" : "transition-opacity"
+                "group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground",
+                isActive && "bg-accent text-accent-foreground"
               )}
             >
-              {item.label}
-            </span>
-          </motion.div>
-        ))}
-      </motion.nav>
+              <item.icon className="h-4 w-4 shrink-0" />
+              <span className="flex-1">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
-      {/* Bottom section - visible only when expanded */}
-      {collapsed ? null : (
-        <div className="pt-6">
-          <div className="flex items-center justify-between px-6">
-            <span className="text-xs text-muted-foreground">Freebuff</span>
-          </div>
-        </div>
-      )}
+      <div className="mt-auto px-6 py-4">
+        <span className="text-xs text-muted-foreground">Freebuff</span>
+      </div>
     </aside>
   );
-};
+}

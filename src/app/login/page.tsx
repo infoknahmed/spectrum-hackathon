@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
@@ -11,7 +10,6 @@ import { XIcon } from "lucide-react";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -22,25 +20,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sidebar via-accent-50 to-background">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sidebar via-muted to-background">
       {success ? (
-        <motion.div
+        <div
           className="flex items-center justify-center min-h-screen"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1, transition: { duration: 0.5 } }}
-          exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.3 } }}
+          style={{ transition: "all 0.5s ease" }}
         >
           <div className="text-center text-green-500">
-            <motion.XIcon
+            <XIcon
               className="w-12 h-12 mb-4"
-              initial={{ rotate: 0, opacity: 0 }}
-              animate={{ rotate: 360, opacity: 1, transition: { duration: 0.5, ease: "linear" } }}
-              exit={{ rotate: 360, opacity: 0, transition: { duration: 0.3 } }}
+              style={{ transition: "transform 0.5s ease" }}
             />
             <p className="text-lg font-medium">Welcome back!</p>
-            <p className="text-muted-foreground">You've successfully logged in.</p>
+            <p className="text-muted-foreground">You&#39;ve successfully logged in.</p>
           </div>
-        </motion.div>
+        </div>
       ) : (
         <Card className="w-full max-w-md p-8">
           <CardHeader>
@@ -97,10 +91,7 @@ export default function LoginPage() {
               </div>
 
               {/* Action button */}
-              <Button
-                type="submit"
-                className="w-full py-3 px-4 rounded-md font-medium text-background transition-all hover:bg-emerald-600/90"
-              >
+              <Button type="submit" className="w-full py-3 px-4 rounded-md font-medium text-background transition-all hover:bg-emerald-600/90">
                 Sign in
               </Button>
             </form>
