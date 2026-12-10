@@ -26,15 +26,12 @@ bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 def create_access_token(
     subject: int | str,
     expires_minutes: Optional[int] = None,
-    role: str = "staff",
 ) -> str:
     """Create a JWT access token.
 
     Args:
         subject: The token subject (typically user ID).
         expires_minutes: Token expiry in minutes. Uses settings default if None.
-        role: Authorization role embedded as the ``role`` claim. One of
-            ``owner``, ``accountant`` or ``staff``; see ``auth.rbac``.
 
     Returns:
         Encoded JWT string.
@@ -49,14 +46,11 @@ def create_access_token(
         "sub": str(subject),
         "iat": issued_at,
         "exp": expires_at,
-        "role": role,
     }
 
-    # python-jose 3.5 renamed the first parameter to ``claims``; pass both
-    # arguments positionally so this works on 3.3+ and 3.5.
     encoded = jose_jwt.encode(
-        to_encode,
-        get_jwt_secret(),
+        payload=to_encode,
+        key=get_jwt_secret(),
         algorithm=get_jwt_algorithm(),
     )
 
@@ -82,7 +76,7 @@ def verify_token(
     try:
         payload = jose_jwt.decode(
             token,
-            get_jwt_secret(),
+            key=get_jwt_secret(),
             algorithms=[get_jwt_algorithm()],
         )
     except JWTError as exc:

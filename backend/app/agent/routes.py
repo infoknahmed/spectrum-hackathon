@@ -19,7 +19,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..auth.deps import get_current_user
-from ..auth.rbac import require_role
 from ..contract.api import (
     AgentRunRequest,
     DecideRequest,
@@ -184,13 +183,10 @@ def decide_proposal(
     proposal_id: str,
     request: DecideRequest,
     db: DbSession,
-    user: Annotated[dict, Depends(require_role("owner"))],
+    user: CurrentUser,
 ) -> ProposalOut:
-    """Approve (simulated execution) or reject a proposal.
-
-    Owner-only: ``require_role("owner")`` rejects ``staff`` and ``accountant``
-    tokens with 403 before the proposal id is even parsed.
-    """
+    """Approve (simulated execution) or reject a proposal."""
+    # TODO(L3): restrict decisions to owner/admin roles.
     try:
         parsed_id = uuid.UUID(proposal_id)
     except ValueError as exc:
