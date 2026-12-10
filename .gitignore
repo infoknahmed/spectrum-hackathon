@@ -47,3 +47,10 @@ __pycache__/
 *.pyc
 .freebuff/
 >>>>>>> bb75229af6788871ca513ce888155e381f104b20
+node_modules/
+.next/
+.venv/
+__pycache__/
+.env
+.env.local
+.vercel/

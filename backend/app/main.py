@@ -17,3 +17,14 @@ from .agent.routes import router as opspilot_router
 
 app = FastAPI(title="OpsPilot", version="0.1.0")
 app.include_router(opspilot_router)
+
+# ---- CORS (hackathon deploy) ----
+from fastapi.middleware.cors import CORSMiddleware as _CORS
+app.add_middleware(
+    _CORS,
+    allow_origins=["https://opspilot-frontend-kappa.vercel.app", "http://localhost:3000"],
+    allow_origin_regex=r"https://opspilot-frontend.*\.vercel\.app",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
