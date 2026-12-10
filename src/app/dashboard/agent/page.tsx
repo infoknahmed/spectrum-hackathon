@@ -137,15 +137,15 @@ export default function AgentConsolePage() {
   }
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[16rem_minmax(0,1fr)_20rem] gap-4 p-4">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[16rem_minmax(0,1fr)_20rem] xl:items-start">
       {/* Left Panel: Agent Roster */}
-      <div className="flex min-h-0 flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-md">
-        <h2 className="text-xl font-bold text-foreground">Agent Roster</h2>
+      <div className="bento-card flex flex-col gap-4">
+        <h2 className="text-lg font-semibold tracking-tight text-white">Agent Roster</h2>
         <div className="space-y-3">
           {agents.map((agent) => (
             <div
               key={agent.id}
-              className="flex items-center gap-3 rounded-xl border border-border/30 p-3 transition-colors hover:bg-card/80"
+              className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:bg-white/[0.04]"
             >
               <Bot className="h-5 w-5 text-emerald-500" />
               <div>
@@ -158,8 +158,8 @@ export default function AgentConsolePage() {
       </div>
 
       {/* Middle Panel: Reasoning Timeline */}
-      <div className="flex min-h-0 flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-md">
-        <h2 className="text-xl font-bold text-foreground">Reasoning Timeline</h2>
+      <div className="bento-card flex flex-col gap-4">
+        <h2 className="text-lg font-semibold tracking-tight text-white">Reasoning Timeline</h2>
         <div className="relative flex-1 space-y-2 overflow-y-auto">
           {/* Glowing vertical timeline axis */}
           <motion.div
@@ -180,11 +180,11 @@ export default function AgentConsolePage() {
               <div
                 className={cn(
                   "min-w-0 flex-1 rounded-xl border-b border-border/20 p-3 transition-colors last:border-0 hover:bg-card/50",
-                  event.type === "thought" && "border-l-2 border-emerald-500",
-                  event.type === "tool_call" && "border-l-2 border-blue-500",
-                  event.type === "tool_result" && "border-l-2 border-green-500",
-                  event.type === "proposal_created" && "border-l-2 border-amber-500",
-                  event.type === "run_completed" && "border-l-2 border-purple-500"
+                  event.type === "thought" && "border-l-2 border-emerald-400",
+                  event.type === "tool_call" && "border-l-2 border-sky-400",
+                  event.type === "tool_result" && "border-l-2 border-teal-400",
+                  event.type === "proposal_created" && "border-l-2 border-amber-400",
+                  event.type === "run_completed" && "border-l-2 border-violet-400"
                 )}
               >
                 <div className="mb-1 flex items-center gap-2">
@@ -204,32 +204,25 @@ export default function AgentConsolePage() {
       </div>
 
       {/* Right Panel: Approval Inbox */}
-      <div className="flex min-h-0 flex-col gap-4 rounded-xl border border-border bg-card p-6 shadow-md">
-        <h2 className="text-xl font-bold text-foreground">Approval Inbox</h2>
+      <div className="bento-card flex flex-col gap-4">
+        <h2 className="text-lg font-semibold tracking-tight text-white">Approval Inbox</h2>
         <div className="flex-1 space-y-3 overflow-y-auto">
           {proposals.map((proposal) => (
             <div
               key={proposal.id}
-              className="rounded-xl border border-border/30 p-4 transition-all hover:border-emerald-500/50"
+              className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 transition-all hover:border-emerald-400/40"
             >
               <div className="mb-2 flex items-start justify-between">
                 <h3 className="font-medium text-foreground">{proposal.title}</h3>
                 <span
-                  className="rounded px-2 py-1 text-sm"
-                  style={{
-                    background:
-                      proposal.riskLevel === "high"
-                        ? "#d1fae5"
-                        : proposal.riskLevel === "medium"
-                          ? "#fef3c7"
-                          : "#dcfce7",
-                    color:
-                      proposal.riskLevel === "high"
-                        ? "#065f46"
-                        : proposal.riskLevel === "medium"
-                          ? "#92400e"
-                          : "#166534",
-                  }}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide",
+                    proposal.riskLevel === "high"
+                      ? "bg-red-400/15 text-red-400"
+                      : proposal.riskLevel === "medium"
+                        ? "bg-amber-400/15 text-amber-300"
+                        : "bg-emerald-400/15 text-emerald-400"
+                  )}
                 >
                   {proposal.riskLevel}
                 </span>
@@ -237,13 +230,13 @@ export default function AgentConsolePage() {
               <p className="text-sm text-muted-foreground/80">{proposal.summary}</p>
               <div className="mt-3 flex gap-2">
                 <button
-                  className="flex-1 rounded-md bg-emerald-600 px-3 py-1.5 text-white transition-colors hover:bg-emerald-500"
+                  className="flex-1 rounded-full bg-emerald-400 px-3 py-2 text-[12px] font-semibold text-zinc-950 transition-colors hover:bg-emerald-300"
                   onClick={() => handleApprove(proposal.id)}
                 >
                   Approve
                 </button>
                 <button
-                  className="flex-1 rounded-md bg-destructive/10 px-3 py-1.5 text-destructive transition-colors hover:bg-destructive/20"
+                  className="flex-1 rounded-full bg-red-400/10 px-3 py-2 text-[12px] font-semibold text-red-400 transition-colors hover:bg-red-400/20"
                   onClick={() => handleReject(proposal.id)}
                 >
                   Reject
