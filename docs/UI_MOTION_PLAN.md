@@ -112,8 +112,43 @@ reduced-motion pause, visibilitychange pause).
 7. **Live activity insertion** is not simulated (no backend, Golden Cache untouched); the
    `rowEnter` path is wired so a future live item animates in.
 
+8. **Decorative draws are CSS keyframes, not Motion transforms.** Verified in a headless
+   Chrome run with `--force-prefers-reduced-motion`: under `reducedMotion="user"` Motion does
+   not write transform values, so the server-rendered `transform: scaleY(0)` on hairline grid
+   lines, tick rails, crosshairs and the agent spine survived hydration and those elements
+   stayed invisible. The same choreography (0.9s `--ease-standard` lines, 0.25s ticks, 0.5s
+   sparkle) now runs as `hairline-draw-x/y`, `tick-draw-x/y` and `sparkle-in` keyframes in
+   `globals.css`; the reduced-motion block collapses them to the drawn frame. The Motion
+   variants `hairlineDrawX/Y` and `railTick` remain exported in `variants.ts` for
+   motion-driven surfaces.
+9. **Page-level `y` offsets under a hard load with reduced motion.** `fadeUp` / `bentoCard` /
+   `pageEnter` keep the spec's `y` values. With reduced motion on a cold page load the
+   server-rendered initial transform is not overwritten (Motion skips transforms), leaving a
+   constant 8–16px offset — no movement, and fully readable. Client-side navigations mount
+   without that offset. `useMotionSafe` neutralises transform keys for every element whose
+   entrance runs through it, and money rows use an opacity-only mount.
+
 ## 6. Verification loop (Phase 4)
 
 `pnpm exec tsc --noEmit` → `pnpm lint` → `pnpm build`, all re-run after fixes. Then
 `next start` and `curl` every route (200/redirect), then a reduced-motion pass with
 `prefers-reduced-motion: reduce` (no transform/layout motion, CountUp final, chart pre-drawn).
+
+### Results (production build, `next start` on :3123)
+
+- `pnpm exec tsc --noEmit` → exit 0, no output.
+- `pnpm lint` → exit 0, no output.
+- `pnpm build` → exit 0, 15 static routes generated, no warnings.
+- Routes: `/` 307 → `/dashboard` (pre-existing redirect), then 200 following it; `/login` 200,
+  `/register` 200, `/dashboard` 200, `/dashboard/agent` 200, `/risk` 200, `/workflows` 200,
+  `/runs` 200, `/settings` 200.
+- Reduced motion (headless Chrome, `--force-prefers-reduced-motion`, 9s virtual time, DOM dump):
+  `/login`, `/dashboard`, `/risk` show 0 `scaleY(0)`, 0 `scaleX(0)` and 0 inline `opacity:0`
+  leftovers, and money is already at its final value (`₹65,000`, `₹1,85,000`, `₹18,000`, …).
+- JS: first-load payload for `/dashboard` measured at **281.1 KB gzipped across 16 chunks**
+  (React 19, Next runtime, TanStack Query + devtools, motion core, lucide). Motion feature
+  bundles are loaded lazily by `LazyMotion` (`domAnimation` at the root, `domMax` only inside
+  the authenticated shell). A per-library attribution of the ≤25 KB motion budget was **not**
+  measured: that needs a bundle analyzer, which would be a new dependency.
+- Lighthouse (performance delta on `/dashboard`) was **not** run — no Lighthouse/Chrome CI
+  harness is installed in this repo, so the “no more than 3 points” check is unverified.
