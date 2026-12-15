@@ -1,181 +1,180 @@
-import Link from "next/link";
-import { ArrowUpRight, Bell, Crown, ShieldCheck, Sparkles, User } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { m } from "motion/react";
+import { cn } from "@/lib/utils";
+import { Chip } from "@/components/hud/Chip";
+import { MonoLabel } from "@/components/hud/MonoLabel";
+import { PillButton } from "@/components/hud/PillButton";
+import { SectionTag } from "@/components/hud/SectionTag";
+import { layoutSpring } from "@/components/motion/variants";
+import { useMotionSafe } from "@/components/motion/useMotionSafe";
+import { Input } from "@/components/ui/input";
+
+const TABS = [
+  { id: "profile", label: "Profile" },
+  { id: "alerts", label: "Alerts" },
+  { id: "providers", label: "AI providers" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+const FIELD =
+  "mt-2 h-9 w-full rounded-[3px] border-white/15 bg-white/[0.04] font-sans text-[13px] text-white placeholder:text-white/40 focus-visible:border-sky-light focus-visible:ring-2 focus-visible:ring-sky-light focus-visible:ring-offset-0";
+
+const ALERTS = [
+  { label: "Approval requests", detail: "Push + email", checked: true },
+  { label: "Cash runway warnings", detail: "Push", checked: true },
+  { label: "Weekly digest", detail: "Email · Monday", checked: false },
+];
 
 export default function SettingsPage() {
+  const { reduce } = useMotionSafe();
+  const [tab, setTab] = useState<TabId>("profile");
+
   return (
-    <div className="space-y-5">
-      <div className="px-1">
-        <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-emerald-400/80">
-          Workspace
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-[32px]">
-          Settings
-        </h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Manage your workspace, alerts and AI providers.
-        </p>
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <SectionTag>Workspace</SectionTag>
+          <h1 className="mt-3 font-display text-[clamp(2.25rem,3.6vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.015em] text-balance">
+            Settings.
+          </h1>
+          <p className="mt-2 font-sans text-sm leading-6 text-white/75">
+            Manage your workspace, alerts and AI providers.
+          </p>
+        </div>
+        <Chip>Pro plan · renews Jan 1</Chip>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
-        <section className="bento-card md:col-span-7">
-          <div className="flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-xl bg-white/[0.06] text-zinc-300">
-              <User className="size-4" />
-            </span>
-            <div>
-              <h2 className="text-[14px] font-semibold tracking-tight text-white">Profile</h2>
-              <p className="text-[11px] text-zinc-500">How you appear inside OpsPilot.</p>
-            </div>
-          </div>
+      <div className="relative flex items-center gap-5 border-b border-hair" role="tablist" aria-label="Settings sections">
+        {TABS.map((item) => {
+          const active = tab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(item.id)}
+              className={cn(
+                "relative pb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors",
+                active ? "text-white" : "text-white/60 hover:text-white"
+              )}
+            >
+              {item.label}
+              {active ? (
+                <m.span
+                  layoutId="tab-underline-settings"
+                  transition={reduce ? { duration: 0 } : layoutSpring}
+                  className="absolute inset-x-0 -bottom-px h-px bg-white"
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+      {tab === "profile" ? (
+        <section className="card-surface">
+          <MonoLabel>Profile</MonoLabel>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block">
-              <span className="text-[11px] font-medium text-zinc-400">Full name</span>
-              <input
-                defaultValue="Aarav Kapoor"
-                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-[13px] text-white outline-none transition-colors focus:border-emerald-400/40"
-              />
+              <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/70">
+                Full name
+              </span>
+              <Input defaultValue="Aarav Kapoor" className={FIELD} />
             </label>
             <label className="block">
-              <span className="text-[11px] font-medium text-zinc-400">Role</span>
-              <input
-                defaultValue="Owner"
-                readOnly
-                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5 text-[13px] text-zinc-400 outline-none"
-              />
+              <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/70">
+                Role
+              </span>
+              <Input defaultValue="Owner" readOnly className={cn(FIELD, "text-white/60")} />
             </label>
             <label className="block sm:col-span-2">
-              <span className="text-[11px] font-medium text-zinc-400">Email</span>
-              <input
-                defaultValue="aarav@opspilot.app"
-                type="email"
-                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-[13px] text-white outline-none transition-colors focus:border-emerald-400/40"
-              />
+              <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/70">
+                Email
+              </span>
+              <Input type="email" defaultValue="aarav@opspilot.app" className={FIELD} />
             </label>
             <label className="block">
-              <span className="text-[11px] font-medium text-zinc-400">Business</span>
-              <input
-                defaultValue="Kapoor Electricals"
-                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-[13px] text-white outline-none transition-colors focus:border-emerald-400/40"
-              />
+              <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/70">
+                Business
+              </span>
+              <Input defaultValue="Kapoor Electricals" className={FIELD} />
             </label>
             <label className="block">
-              <span className="text-[11px] font-medium text-zinc-400">Currency</span>
-              <input
-                defaultValue="INR · Indian Rupee"
-                readOnly
-                className="mt-1.5 w-full rounded-xl border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5 text-[13px] text-zinc-400 outline-none"
-              />
+              <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/70">
+                Currency
+              </span>
+              <Input defaultValue="INR · Indian Rupee" readOnly className={cn(FIELD, "text-white/60")} />
             </label>
           </div>
-
-          <button
-            type="button"
-            className="mt-5 rounded-full bg-white px-4 py-2 text-[12px] font-semibold text-black transition-colors hover:bg-zinc-200"
-          >
-            Save changes
-          </button>
+          <div className="mt-5">
+            <PillButton type="button">Save changes</PillButton>
+          </div>
         </section>
+      ) : null}
 
-        <div className="flex flex-col gap-4 md:col-span-5 md:gap-5">
-          <section className="rounded-3xl bg-gradient-to-br from-indigo-100 via-indigo-300 to-violet-500 p-6 text-zinc-900">
-            <div className="flex items-center justify-between">
-              <span className="grid size-10 place-items-center rounded-full bg-black/10">
-                <Crown className="size-4" />
-              </span>
-              <span className="rounded-full bg-black/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide">
-                Pro plan
-              </span>
-            </div>
-            <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-900/50">
-              Current plan
-            </p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight">OpsPilot Pro</p>
-            <p className="mt-2 text-[12px] leading-relaxed text-zinc-900/60">
-              3 agents, unlimited runs and 13-week forecasting. Renews on Jan 1.
-            </p>
-            <Link
-              href="/dashboard"
-              className="mt-5 inline-flex items-center gap-1.5 text-[12px] font-semibold underline-offset-4 hover:underline"
-            >
-              Manage billing
-              <ArrowUpRight className="size-3.5" />
-            </Link>
-          </section>
-
-          <section className="bento-card">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-white/[0.06] text-zinc-300">
-                <Bell className="size-4" />
-              </span>
-              <div>
-                <h2 className="text-[14px] font-semibold tracking-tight text-white">Alerts</h2>
-                <p className="text-[11px] text-zinc-500">Choose what reaches you.</p>
-              </div>
-            </div>
-            <div className="mt-4 space-y-3">
-              {[
-                { label: "Approval requests", detail: "Push + email", checked: true },
-                { label: "Cash runway warnings", detail: "Push", checked: true },
-                { label: "Weekly digest", detail: "Email · Monday", checked: false },
-              ].map((alert) => (
-                <label
-                  key={alert.label}
-                  className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3"
-                >
-                  <span>
-                    <span className="block text-[12px] font-medium text-zinc-200">{alert.label}</span>
-                    <span className="block text-[10px] text-zinc-500">{alert.detail}</span>
+      {tab === "alerts" ? (
+        <section className="card-surface">
+          <MonoLabel>Alerts</MonoLabel>
+          <p className="mt-2 font-sans text-sm text-white/75">Choose what reaches you.</p>
+          <div className="mt-4 space-y-2">
+            {ALERTS.map((alert) => (
+              <label
+                key={alert.label}
+                className="flex cursor-pointer items-center justify-between gap-3 rounded-[4px] border border-white/10 px-3.5 py-3"
+              >
+                <span>
+                  <span className="block text-[13px] text-white">{alert.label}</span>
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-white/60">
+                    {alert.detail}
                   </span>
-                  <input
-                    type="checkbox"
-                    defaultChecked={alert.checked}
-                    className="size-4 accent-emerald-400"
-                  />
-                </label>
-              ))}
-            </div>
-          </section>
-        </div>
+                </span>
+                <input
+                  type="checkbox"
+                  defaultChecked={alert.checked}
+                  className="size-4 accent-sky-light"
+                />
+              </label>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
-        <section className="bento-card md:col-span-12">
+      {tab === "providers" ? (
+        <section className="card-surface">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-emerald-400/10 text-emerald-400">
-                <Sparkles className="size-4" />
-              </span>
-              <div>
-                <h2 className="text-[14px] font-semibold tracking-tight text-white">
-                  AI providers
-                </h2>
-                <p className="text-[11px] text-zinc-500">
-                  Failover is automatic. Primary is used first.
-                </p>
-              </div>
+            <div>
+              <MonoLabel>AI providers</MonoLabel>
+              <p className="mt-2 font-sans text-sm text-white/75">
+                Failover is automatic. The primary is used first.
+              </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[10px] font-medium text-emerald-400">
-              <ShieldCheck className="size-3" />
-              Healthy
-            </span>
+            <Chip>Healthy</Chip>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-3.5">
-              <div>
-                <p className="text-[12px] font-medium text-white">OpenAI GPT-4o</p>
-                <p className="text-[10px] text-zinc-500">Primary · 120ms</p>
+            {[
+              { name: "OpenAI GPT-4o", detail: "Primary · 120ms", tone: "bg-gain" },
+              { name: "Gemini 1.5 Pro", detail: "Fallback · standby", tone: "bg-warn" },
+            ].map((provider) => (
+              <div
+                key={provider.name}
+                className="flex items-center justify-between rounded-[4px] border border-white/10 px-4 py-3.5"
+              >
+                <div>
+                  <p className="text-[13px] text-white">{provider.name}</p>
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/60">
+                    {provider.detail}
+                  </p>
+                </div>
+                <span className={cn("size-2 rounded-[1px]", provider.tone)} aria-hidden="true" />
               </div>
-              <span className="size-2 rounded-full bg-emerald-400" />
-            </div>
-            <div className="flex items-center justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-3.5">
-              <div>
-                <p className="text-[12px] font-medium text-white">Gemini 1.5 Pro</p>
-                <p className="text-[10px] text-zinc-500">Fallback · standby</p>
-              </div>
-              <span className="size-2 rounded-full bg-amber-400" />
-            </div>
+            ))}
           </div>
         </section>
-      </div>
+      ) : null}
     </div>
   );
 }
