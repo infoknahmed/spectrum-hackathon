@@ -19,10 +19,10 @@ import { AGENTS } from "@/lib/dashboard-data";
 import type { AgentRunEvent, AgentRunEventType, Proposal } from "@/lib/golden-cache";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { Chip } from "@/components/hud/Chip";
-import { MonoLabel } from "@/components/hud/MonoLabel";
+import { HudPill } from "@/components/hud/HudPill";
+import { MonoLabel} from "@/components/hud/MonoLabel";
 import { SectionTag } from "@/components/hud/SectionTag";
-import { TickRail } from "@/components/hud/TickRail";
+import { Ruler } from "@/components/hud/Ruler";
 import { NegotiationDialog } from "@/components/dashboard/negotiation-dialog";
 import { ProposalNegotiationDialog } from "@/components/dashboard/proposal-dialog";
 import { Stagger } from "@/components/motion/Stagger";
@@ -220,7 +220,7 @@ export default function AgentConsolePage() {
                 run_demo_0001
               </h2>
             </div>
-            <Chip>{isRunning ? "streaming" : "complete"}</Chip>
+            <HudPill>{isRunning ? "streaming" : "complete"}</HudPill>
           </div>
 
           <p className="mt-2 font-mono text-[10px] tabular-nums text-white/60">
@@ -241,12 +241,7 @@ export default function AgentConsolePage() {
                 <div className="pointer-events-none absolute inset-y-0 left-3 w-px">
                   <span className="hairline-draw-y absolute inset-0 block w-px origin-top bg-hair" />
                   <div className="absolute inset-y-0 left-0 -translate-x-1/2">
-                    <TickRail
-                      orientation="vertical"
-                      count={Math.max(events.length * 2, 12)}
-                      majorEvery={4}
-                      tickGap={14}
-                    />
+                    <Ruler orientation="vertical" count={Math.max(events.length * 2, 12)} majorEvery={4} tickGap={14} />
                   </div>
                 </div>
 
@@ -263,11 +258,11 @@ export default function AgentConsolePage() {
                         className="relative rounded-[4px] border border-white/10 bg-white/[0.02] p-3"
                       >
                         <m.span
-                          layoutId={isLast ? "timeline-active-marker" : undefined}
+                          layoutId={isLast ? "agent-active" : undefined}
                           layout
                           className={cn(
                             "absolute -left-[1.65rem] top-4 size-1.5 -translate-x-1/2 rounded-full",
-                            isLast ? "bg-white" : "bg-white/40"
+                            isLast ? "ring-1 ring-emerald-400/40" : "bg-white/40"
                           )}
                         />
 
@@ -276,6 +271,7 @@ export default function AgentConsolePage() {
                           <span className="rounded-[2px] bg-white/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/75">
                             {event.type.replaceAll("_", " ")}
                           </span>
+                          <HudPill className="ml-1 text-[7px] rounded-[2px] bg-emerald-400/40 text-ink-950">{event.type.replaceAll("_", " ").toUpperCase()}</HudPill>
                           <span className="text-[12px] text-white/75">{event.label}</span>
                           <span className="ml-auto font-mono text-[10px] tabular-nums text-white/55">
                             {event.at}
@@ -312,7 +308,7 @@ export default function AgentConsolePage() {
         <m.article variants={safe(bentoCard)} className="card-surface">
           <div className="flex items-center justify-between">
             <MonoLabel>Approval inbox</MonoLabel>
-            <Chip>{pending} pending</Chip>
+            <HudPill>{pending} pending</HudPill>
           </div>
 
           <div className="mt-4 space-y-2">

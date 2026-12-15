@@ -15,7 +15,7 @@ import { bentoCard, layoutSpring } from "@/components/motion/variants";
 import { useMotionSafe } from "@/components/motion/useMotionSafe";
 import { MonoLabel } from "@/components/hud/MonoLabel";
 import { SectionTag } from "@/components/hud/SectionTag";
-import { Chip } from "@/components/hud/Chip";
+import { HudPill } from "@/components/hud/HudPill";
 
 type Band = "low" | "med" | "high";
 type SortKey = "risk" | "outstanding" | "overdue";
@@ -113,7 +113,6 @@ export default function RiskPage() {
     hidden: { opacity: 0.75 },
     show: { opacity: 1, transition: { duration: 0.25 } },
   });
-
   return (
     <Stagger className="space-y-4">
       <m.div
@@ -129,7 +128,7 @@ export default function RiskPage() {
             Every buyer scored 0–100 from payment history, exposure and credit utilisation.
           </p>
         </div>
-        <Chip>{buyers.length} buyers scored · golden cache</Chip>
+        <HudPill>{buyers.length} buyers scored · golden cache</HudPill>
       </m.div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -268,7 +267,7 @@ export default function RiskPage() {
                   variants={index < 12 ? mountRow : undefined}
                   onPointerEnter={() => setHovered(buyer.id)}
                   onPointerLeave={() => setHovered(null)}
-                  className={cn(COLS, "relative h-11 border-b border-white/[0.06]")}
+                  className={cn(COLS, "relative h-11 border-b border-white/[0.06]", index % 2 === 0 ? "hover:bg-white/5" : undefined)}
                 >
                   <AnimatePresence>
                     {hovered === buyer.id ? (

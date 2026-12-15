@@ -5,11 +5,11 @@ import Link from "next/link";
 import { m } from "motion/react";
 import { ArrowUpRight, Clock3, PlayCircle, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Chip } from "@/components/hud/Chip";
+import { HudPill } from "@/components/hud/HudPill";
 import { MonoLabel } from "@/components/hud/MonoLabel";
 import { PillButton } from "@/components/hud/PillButton";
 import { SectionTag } from "@/components/hud/SectionTag";
-import { TickRail } from "@/components/hud/TickRail";
+
 import { Stagger } from "@/components/motion/Stagger";
 import { bentoCard, layoutSpring } from "@/components/motion/variants";
 import { useMotionSafe } from "@/components/motion/useMotionSafe";
@@ -126,7 +126,7 @@ export default function WorkflowsPage() {
 
         <div className="flex items-center gap-3">
           <MonoLabel>{visible.length} workflows</MonoLabel>
-          <TickRail count={24} majorEvery={4} tickGap={7} className="w-32" />
+          
         </div>
       </m.div>
 
@@ -139,7 +139,7 @@ export default function WorkflowsPage() {
           >
             <div className="flex items-start justify-between gap-3">
               <MonoLabel>{workflow.kind === "scheduled" ? "Scheduled" : "On demand"}</MonoLabel>
-              <Chip>Active</Chip>
+              <HudPill>Active</HudPill>
             </div>
 
             <h2 className="mt-3 font-display text-[clamp(1.25rem,1.6vw,1.5rem)] leading-tight tracking-[-0.01em]">
@@ -159,7 +159,7 @@ export default function WorkflowsPage() {
             {/* Run history as a tick spine. */}
             <div className="mt-4 flex items-end justify-between gap-4">
               <div className="flex-1">
-                <TickRail count={workflow.steps * 4} majorEvery={4} tickGap={5} />
+                
                 <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">
                   last {workflow.steps * 4} runs
                 </p>

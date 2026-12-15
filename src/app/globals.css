@@ -21,6 +21,20 @@
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Inline motion tokens per v2 spec 7.1 */
+@theme inline {
+  --font-display: "Newsreader Variable", ui-serif, Georgia, serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-hud-line: oklch(1 0 0 / 0.12);
+  --color-hud-line-2: oklch(1 0 0 / 0.28);
+  --color-hud-pill: oklch(1 0 0 / 0.10);
+  --ease-hud: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-hud-fast: 180ms;
+  --duration-hud-base: 300ms;
+  --duration-hud-slow: 600ms;
+}
+
 @theme inline {
   --font-display: "Newsreader Variable", ui-serif, Georgia, serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;

@@ -19,12 +19,12 @@ import { cn } from "@/lib/utils";
 import { CashForecastChart } from "@/components/dashboard/cash-forecast-chart";
 import { CountUp } from "@/components/motion/CountUp";
 import { Stagger } from "@/components/motion/Stagger";
-import { bentoCard, layoutSpring, rowEnter } from "@/components/motion/variants";
+import { bentoCard, layoutSpring, eventIn } from "@/components/motion/variants";
 import { useMotionSafe } from "@/components/motion/useMotionSafe";
-import { Chip } from "@/components/hud/Chip";
+import { HudPill } from "@/components/hud/HudPill";
 import { MonoLabel } from "@/components/hud/MonoLabel";
 import { Page } from "@/components/hud/Page";
-import { PillButton } from "@/components/hud/PillButton";
+import { HudButton } from "@/components/hud/HudButton";
 import { SectionTag } from "@/components/hud/SectionTag";
 import { DashboardSkeleton } from "./dashboard-skeleton";
 
@@ -125,7 +125,7 @@ export default function DashboardView() {
           </div>
           <div className="flex items-center gap-4">
             <MonoLabel>Synced 2m ago</MonoLabel>
-            <PillButton href="/dashboard/agent">Run agent</PillButton>
+            <HudButton href="/dashboard/agent">Run agent</HudButton>
           </div>
         </m.div>
 
@@ -135,7 +135,7 @@ export default function DashboardView() {
             <div className="md:pr-6">
               <MonoLabel>Cash on hand · week 1</MonoLabel>
               <p className="mt-3 font-sans text-4xl font-medium tracking-tight [font-variant-numeric:tabular-nums_slashed-zero]">
-                <CountUp value={currentBalance} format={formatPaise} />
+                <CountUp value={currentBalance} format={formatPaise} duration={0.8} />
               </p>
               <p className="mt-2 flex items-center gap-1.5 font-mono text-xs tabular-nums text-gain">
                 <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -146,7 +146,7 @@ export default function DashboardView() {
             <div className="md:px-6">
               <MonoLabel>13-week inflow</MonoLabel>
               <p className="mt-3 font-sans text-2xl font-medium tracking-tight [font-variant-numeric:tabular-nums]">
-                <CountUp value={totalInflow} format={formatPaise} />
+                <CountUp value={totalInflow} format={formatPaise} duration={0.8} />
               </p>
               <p className="mt-2 flex items-center gap-1.5 font-mono text-xs tabular-nums text-gain">
                 <ArrowDownLeft className="size-3" aria-hidden="true" />
@@ -157,7 +157,7 @@ export default function DashboardView() {
             <div className="md:px-6">
               <MonoLabel>13-week outflow</MonoLabel>
               <p className="mt-3 font-sans text-2xl font-medium tracking-tight [font-variant-numeric:tabular-nums]">
-                <CountUp value={totalOutflow} format={formatPaise} />
+                <CountUp value={totalOutflow} format={formatPaise} duration={0.8} />
               </p>
               <p className="mt-2 flex items-center gap-1.5 font-mono text-xs tabular-nums text-loss">
                 <ArrowUpRight className="size-3" aria-hidden="true" />
@@ -173,6 +173,8 @@ export default function DashboardView() {
               <p className="mt-2 font-mono text-xs tabular-nums text-white/75">
                 {negativeWeek ? "Negative balance expected" : "Horizon stays positive"}
               </p>
+              <HudPill className="ml-2">CASH-OUT WEEK {negativeWeek}</HudPill>
+              <HudPill className="ml-2">CASH-OUT WEEK {negativeWeek}</HudPill>
             </div>
           </div>
         </m.article>
@@ -240,7 +242,7 @@ export default function DashboardView() {
               <div className="mt-5 rounded-[4px] border border-white/10 bg-white/[0.02] p-4">
                 <div className="flex items-center justify-between gap-3">
                   <MonoLabel>Assume collections land</MonoLabel>
-                  <Chip>{confidence}%</Chip>
+                  <HudPill>{confidence}%</HudPill>
                 </div>
                 <input
                   type="range"
@@ -289,10 +291,10 @@ export default function DashboardView() {
                     key={proposal.id}
                     layout="position"
                     transition={layoutSpring}
-                    variants={safe(rowEnter)}
+                    variants={safe(eventIn)}
                     initial="hidden"
                     animate="show"
-                    exit="exit"
+                    exit="exitSlide"
                     className="rounded-[4px] border border-white/10 bg-white/[0.02] p-3"
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -428,10 +430,11 @@ export default function DashboardView() {
                   hidden: { opacity: 0.75, y: 6 },
                   show: { opacity: 1, y: 0, transition: { duration: 0.25 } },
                 });
+                const eventRow = safe({ hidden: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } } });
                 return (
                   <m.div
                     key={item.id}
-                    variants={row}
+                    variants={item.id === ACTIVITY[0].id ? row : eventRow}
                     className="flex items-center gap-3 py-3"
                   >
                     <span
