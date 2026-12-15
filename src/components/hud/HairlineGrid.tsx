@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Crosshair } from "./Crosshair";
+import { CrossMark } from "./CrossMark";
 
 type HairlineGridProps = {
   cols?: number;
@@ -58,7 +58,7 @@ export function HairlineGrid({
                 className="absolute -translate-x-1/2 -translate-y-1/2"
                 style={{ top: `${top}%`, left: `${left}%` }}
               >
-                <Crosshair sparkle />
+                <CrossMark />
               </span>
             ))
           )

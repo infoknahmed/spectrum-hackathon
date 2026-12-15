@@ -5,12 +5,12 @@ type MonoLabelProps = {
   className?: string;
 };
 
-/** Card label. 10px mono caps, 60% white — never used for money. */
+/** Card label with dash-prefixed eyebrow. */
 export function MonoLabel({ children, className }: MonoLabelProps) {
   return (
     <span
       className={cn(
-        "font-mono text-[10px] uppercase tracking-[0.2em] text-white/60",
+        "font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-400 before:mr-2 before:inline-block before:h-px before:w-3 before:bg-zinc-500 before:align-middle",
         className
       )}
     >
