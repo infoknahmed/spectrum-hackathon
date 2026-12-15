@@ -4,7 +4,7 @@
  * buildUpiLink returns a `upi://pay` deep-link with:
  *   pa  = VPA (the UPI ID, e.g. "bankhandle@oksbi")
  *   pn  = recipient name, percent-encoded
- *   am  = amount in rupees using rupeesString (exactly two decimals, e.g. "123.45")
+ *   am  = amount in rupees (exactly two decimals, e.g. "123.45")
  *   cu  = "INR"
  *   tn  = note, percent-encoded
  *
@@ -13,10 +13,11 @@
  *   - VPA must be a non-empty string matching a loose UPI-ID shape (allowed chars:
  *     letters, digits, dot, hyphen, underscore, at-sign). Rejects clearly malformed VPA.
  *   - pn and tn are percent-encoded with encodeURIComponent.
- *   - am is built from rupeesString(paise), so it is never a float.
+ *   - am is built from integer math: paise → [rupees, sub] via divModPositive(paise, 100),
+ *     then amPlain = `${rupees}.${String(sub).padStart(2,"0")}`. No float division, no toFixed.
  */
 
-import { rupeesString } from "./money.ts";
+import { divModPositive } from "./money.ts";
 
 /** Loose validator for a UPI ID (VPA). Allows letters, digits, dot, hyphen, underscore, at-sign. */
 const VPA_RE = /^[A-Za-z0-9._@-]+$/;
@@ -52,10 +53,9 @@ export function buildUpiLink({ vpa, name, paise, note }: { vpa: string; name: st
 
   const pa = encodeURIComponent(vpa.trim());
   const pn = encodeURIComponent(name.trim());
-  const am = rupeesString(paise); // "₹R.PP" — but UPI am should be plain "R.PP" without the ₹ sign.
-  // rupeesString returns "₹R.PP". UPI amount field should be plain numeric with two decimals.
-  // Strip the leading "₹".
-  const amPlain = am.startsWith("₹") ? am.slice(1) : am;
+  // Integer math: paise → rupees + sub-paise (1 Rupee = 100 Paise).
+  const [r, p] = divModPositive(paise, 100);
+  const amPlain = `${r}.${String(p).padStart(2, "0")}`;
   const tn = note != null && note !== undefined && note !== "" ? encodeURIComponent(note) : "";
 
   const params = [["pa", pa], ["pn", pn], ["am", amPlain], ["cu", "INR"]];
@@ -70,9 +70,10 @@ export function buildUpiLink({ vpa, name, paise, note }: { vpa: string; name: st
 /**
  * Convenience: the plain numeric amount string (two decimals) for a paise value,
  * suitable for embedding in UPI "am" or any text display that should not carry the ₹ glyph.
+ * Integer math: paise → [rupees, sub] via divModPositive(paise, 100), then `${rupees}.${padStart(2,"0")}`.
  */
 export function upiAmountPlain(paise: number): string {
   if (!Number.isInteger(paise) || paise <= 0) return "0.00";
-  const rupeesStringValue = rupeesString(paise);
-  return rupeesStringValue.startsWith("₹") ? rupeesStringValue.slice(1) : rupeesStringValue;
+  const [r, p] = divModPositive(paise, 100);
+  return `${r}.${String(p).padStart(2, "0")}`;
 }

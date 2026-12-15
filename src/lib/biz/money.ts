@@ -4,10 +4,14 @@
  * - Every money value is an integer number of paise.
  * - Rates are basis points (1 bp = 0.01%). Quantities are integer milli-units.
  * - Money is never a float.
+ * - 1 Rupee = 100 Paise (paise = rupees × 100).
  *
  * rupeesString returns "R.PP" — exactly two decimals — using integer division
  * and zero-padded modulus. It never divides by 100 as a float.
  */
+
+/** 1 Rupee = 100 Paise (paise = rupees × 100). */
+export const PAISE_PER_RUPEE = 100;
 
 /**
  * Integer division truncation toward zero, the same semantics used by paise→rupees
@@ -37,9 +41,8 @@ export function rupeesString(paise: number): string {
     throw new Error("rupeesString expects integer paise");
   }
   const nonnegative = Math.max(0, paise);
-  const [rupees, sub] = divModPositive(nonnegative, 100);
-  const padded = sub >= 10 ? String(sub) : `0${sub}`;
-  return `₹${rupees}.${padded}`;
+  const [rupees, sub] = divModPositive(nonnegative, PAISE_PER_RUPEE);
+  return `₹${rupees}.${String(sub).padStart(2, "0")}`;
 }
 
 /**
@@ -53,12 +56,13 @@ const INR_RUP = new Intl.NumberFormat("en-IN", {
 
 /**
  * Format an integer paise amount as INR with no decimals, e.g. "₹65,000".
+ * Integer-only: rupees = Math.trunc(paise / 100), then format.
  */
 export function formatINR(paise: number): string {
   if (!Number.isInteger(paise)) {
     throw new Error("formatINR expects integer paise");
   }
-  const rupees = paise / 100;
+  const rupees = Math.trunc(paise / PAISE_PER_RUPEE);
   return `₹${INR_RUP.format(rupees)}`;
 }
 
@@ -85,10 +89,10 @@ export function roundToRupee(paise: number): number {
   if (!Number.isFinite(paise)) return 0;
   // half-up: add 50 paise before truncating
   if (paise >= 0) {
-    return Math.trunc(paise / 100 + 0.5) * 100;
+    return Math.trunc(paise / PAISE_PER_RUPEE + 0.5) * PAISE_PER_RUPEE;
   }
   // negative: half-up away from zero (more negative) → subtract 50 then trunc
-  return -Math.trunc((-paise) / 100 + 0.5) * 100;
+  return -Math.trunc((-paise) / PAISE_PER_RUPEE + 0.5) * PAISE_PER_RUPEE;
 }
 
 /**

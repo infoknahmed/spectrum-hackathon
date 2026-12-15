@@ -7,6 +7,9 @@
  * passed to `CountUp` without restarting its tween.
  */
 
+/** 1 Rupee = 100 Paise (paise = rupees × 100). */
+export const PAISE_PER_RUPEE = 100;
+
 const groupedRupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const exactRupees = new Intl.NumberFormat("en-IN", {
   minimumFractionDigits: 2,
@@ -26,7 +29,7 @@ const lakhTwoDecimals = new Intl.NumberFormat("en-IN", {
 });
 
 export function paiseToRupees(paise: number): number {
-  return Math.round(paise / 100);
+  return Math.round(paise / PAISE_PER_RUPEE);
 }
 
 /** ₹65,000 */
@@ -36,7 +39,7 @@ export function formatPaise(paise: number): string {
 
 /** ₹65,000.40 */
 export function formatPaiseExact(paise: number): string {
-  return `₹${exactRupees.format(paise / 100)}`;
+  return `₹${exactRupees.format(paise / PAISE_PER_RUPEE)}`;
 }
 
 /** ₹65K / ₹1.2L — for axes and dense tables. */
@@ -45,7 +48,7 @@ export function formatPaiseCompact(paise: number): string {
 }
 
 export function paiseToLakh(paise: number): number {
-  return paise / 10_000_000;
+  return paise / (PAISE_PER_RUPEE * 100_000);
 }
 
 /** ₹0.65L — 1 lakh rupees is 10,000,000 paise. */

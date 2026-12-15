@@ -1,5 +1,7 @@
+const PAISE_PER_RUPEE = 100;
+
 export function paiseToLakh(paise: number): number {
-  return paise / 100_000;
+  return paise / (PAISE_PER_RUPEE * 100_000);
 }
 
 /** Splits a number into its integer and two-decimal parts for muted rendering. */
@@ -29,7 +31,7 @@ export function formatCompactLakh(paise: number): string {
 }
 
 export function formatPaise(paise: number): string {
-  const rupees = paise / 100;
+  const rupees = paise / PAISE_PER_RUPEE;
   return `₹${rupees.toLocaleString("en-IN", {
     maximumFractionDigits: 0,
   })}`;
