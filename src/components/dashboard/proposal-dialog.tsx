@@ -37,8 +37,9 @@ export function ProposalNegotiationDialog({
       open={open}
       onClose={onClose}
       labelledBy="proposal-dialog-title"
-      layoutId={proposal ? `negotiation-${proposal.id}` : undefined}
+      layoutId={proposal ? `approval-${proposal.id}` : undefined}
       className="w-full max-w-lg"
+      scrimClassName="bg-black/60 backdrop-blur-sm"
     >
       {proposal ? (
         <div className="p-5">

@@ -15,6 +15,8 @@ type ModalProps = {
   className?: string;
   /** Shared-element id for the background/border wrapper only. */
   layoutId?: string;
+  /** Class name for the scrim (backdrop). Defaults to SCRIM_CLASS. */
+  scrimClassName?: string;
 };
 
 const FOCUSABLE =
@@ -32,6 +34,7 @@ export function Modal({
   labelledBy,
   className,
   layoutId,
+  scrimClassName,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -95,6 +98,8 @@ export function Modal({
   // produce nothing, so hydration stays consistent.
   if (typeof document === "undefined") return null;
 
+  const effectiveScrim = scrimClassName ?? SCRIM_CLASS;
+
   return createPortal(
     <AnimatePresence>
       {open ? (
@@ -104,7 +109,7 @@ export function Modal({
             initial="hidden"
             animate="show"
             exit="exit"
-            className={cn("absolute inset-0", SCRIM_CLASS)}
+            className={cn("absolute inset-0", effectiveScrim)}
             onClick={onClose}
             aria-hidden="true"
           />
@@ -130,7 +135,19 @@ export function Modal({
               ) : (
                 <div className="absolute inset-0 rounded-xl border border-white/10 bg-ink-900/80 backdrop-blur-xl" />
               )}
-              <div className="relative">{children}</div>
+              <div className="relative">
+                {layoutId ? (
+                  <m.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.15, duration: 0.15 }}
+                  >
+                    {children}
+                  </m.div>
+                ) : (
+                  children
+                )}
+              </div>
             </m.div>
           </div>
         </div>

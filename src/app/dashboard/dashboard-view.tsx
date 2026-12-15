@@ -174,7 +174,6 @@ export default function DashboardView() {
                 {negativeWeek ? "Negative balance expected" : "Horizon stays positive"}
               </p>
               <HudPill className="ml-2">CASH-OUT WEEK {negativeWeek}</HudPill>
-              <HudPill className="ml-2">CASH-OUT WEEK {negativeWeek}</HudPill>
             </div>
           </div>
         </m.article>

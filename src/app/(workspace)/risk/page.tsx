@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, m } from "motion/react";
+import { m } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { getBuyersRisk } from "@/lib/api";
@@ -78,7 +78,6 @@ export default function RiskPage() {
   const { safe } = useMotionSafe();
   const [sortKey, setSortKey] = useState<SortKey>("risk");
   const [filter, setFilter] = useState<Filter>("all");
-  const [hovered, setHovered] = useState<string | null>(null);
 
   const { data: buyers, isLoading } = useQuery<BuyerRisk[]>({
     queryKey: ["buyers-risk"],
@@ -108,11 +107,6 @@ export default function RiskPage() {
     buyers.reduce((sum, buyer) => sum + buyer.risk_score, 0) / buyers.length
   );
 
-  // Money rows never move or dim below 0.75: the mount step is opacity-only.
-  const mountRow = safe({
-    hidden: { opacity: 0.75 },
-    show: { opacity: 1, transition: { duration: 0.25 } },
-  });
   return (
     <Stagger className="space-y-4">
       <m.div
@@ -252,7 +246,7 @@ export default function RiskPage() {
           </div>
 
           <Stagger tight className="relative" role="rowgroup">
-            {rows.map((buyer, index) => {
+            {rows.map((buyer) => {
               const band = bandOf(buyer.risk_score);
               const utilisation = Math.round(
                 (buyer.outstanding_paise / buyer.credit_limit_paise) * 100
@@ -264,22 +258,8 @@ export default function RiskPage() {
                   role="row"
                   layout="position"
                   transition={layoutSpring}
-                  variants={index < 12 ? mountRow : undefined}
-                  onPointerEnter={() => setHovered(buyer.id)}
-                  onPointerLeave={() => setHovered(null)}
-                  className={cn(COLS, "relative h-11 border-b border-white/[0.06]", index % 2 === 0 ? "hover:bg-white/5" : undefined)}
+                  className={cn(COLS, "relative h-11 border-b border-white/[0.06] hover:bg-white/5")}
                 >
-                  <AnimatePresence>
-                    {hovered === buyer.id ? (
-                      <m.div
-                        layoutId="risk-row-hover"
-                        transition={layoutSpring}
-                        className="pointer-events-none absolute inset-0 bg-white/[0.05]"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                  </AnimatePresence>
-
                   <div role="cell" className="relative flex min-w-0 items-center gap-2.5">
                     <span className="grid size-6 shrink-0 place-items-center rounded-[2px] border border-white/15 font-mono text-[9px] text-white/75">
                       {buyer.name
@@ -318,20 +298,33 @@ export default function RiskPage() {
                   </div>
 
                   <div role="cell" className="relative text-center">
-                    <span className="font-mono text-[13px] tabular-nums text-white">
+                    <div
+                      className="relative inline-block h-1.5 w-12 rounded-full bg-white/10 overflow-hidden"
+                      style={{ transformOrigin: "left center" }}
+                    >
+                      <m.div
+                        variants={safe({
+                          hidden: { scaleX: 0 },
+                          show: {
+                            scaleX: buyer.risk_score / 100,
+                            transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+                          },
+                        })}
+                        initial="hidden"
+                        animate="show"
+                        className="absolute inset-0 h-full bg-gain"
+                        style={{ transformOrigin: "left center" }}
+                      />
+                    </div>
+                    <span className="ml-2 font-mono text-[13px] tabular-nums text-white">
                       {buyer.risk_score}
                     </span>
                   </div>
 
                   <div role="cell" className="relative">
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded-[3px] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em]",
-                        BAND_CLASS[band]
-                      )}
-                    >
+                    <HudPill className={cn("", BAND_CLASS[band])}>
                       {BAND_LABEL[band]}
-                    </span>
+                    </HudPill>
                   </div>
 
                   <div role="cell" className="relative text-right">

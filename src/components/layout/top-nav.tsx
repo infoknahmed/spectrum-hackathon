@@ -84,7 +84,7 @@ export function TopNav() {
                 >
                   {active ? (
                     <m.span
-                      layoutId="nav-active-pill"
+                      layoutId="nav-active"
                       transition={reduce ? { duration: 0 } : layoutSpring}
                       className="absolute inset-0 rounded-[3px] bg-white/10"
                     />

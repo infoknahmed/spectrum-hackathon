@@ -3,23 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { m } from "motion/react";
-import { ArrowUpRight, CheckCircle2, Clock3, XCircle } from "lucide-react";
+import { ArrowUpRight, Check, Clock3, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Chip } from "@/components/hud/Chip";
+import { HudPill } from "@/components/hud/HudPill";
 import { MonoLabel } from "@/components/hud/MonoLabel";
+import { Ruler } from "@/components/hud/Ruler";
 import { SectionTag } from "@/components/hud/SectionTag";
-import { TickRail } from "@/components/hud/TickRail";
 import { Stagger } from "@/components/motion/Stagger";
-import { bentoCard, layoutSpring, rowEnter } from "@/components/motion/variants";
+import { bentoCard, eventIn, layoutSpring } from "@/components/motion/variants";
 import { useMotionSafe } from "@/components/motion/useMotionSafe";
-
-type RunStatus = "completed" | "failed";
 
 const RUNS: {
   id: string;
   title: string;
   agent: string;
-  status: RunStatus;
+  status: "completed" | "failed";
   started: string;
   duration: string;
   proposals: number;
@@ -68,8 +66,8 @@ const RUNS: {
 ];
 
 const STATUS = {
-  completed: { label: "Completed", className: "bg-gain text-ink-950", Icon: CheckCircle2 },
-  failed: { label: "Failed", className: "bg-loss text-ink-950", Icon: XCircle },
+  completed: { label: "Completed", className: "bg-gain text-ink-950" },
+  failed: { label: "Failed", className: "bg-loss text-ink-950" },
 } as const;
 
 const TABS = [
@@ -135,7 +133,7 @@ export default function RunsPage() {
             );
           })}
         </div>
-        <Chip>{visible.length} runs</Chip>
+        <HudPill>{visible.length} run{visible.length === 1 ? "" : "s"}</HudPill>
       </m.div>
 
       <m.div variants={safe(bentoCard)} className="card-surface p-0!">
@@ -162,20 +160,16 @@ export default function RunsPage() {
             return (
               <m.div
                 key={run.id}
-                variants={safe(rowEnter)}
+                variants={safe(eventIn)}
+                initial="hidden"
+                animate="show"
                 className="group grid gap-3 px-4 py-3 md:grid-cols-[1.9fr_0.8fr_0.7fr_0.5fr_0.4fr] md:items-center md:gap-4"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  {/* Spine + status pips */}
+                  {/* Spine: vertical hairline + Ruler behind the run dots. */}
                   <div className="relative flex h-9 w-3 shrink-0 items-center justify-center">
                     <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-hair" />
-                    <TickRail
-                      orientation="vertical"
-                      count={3}
-                      majorEvery={3}
-                      tickGap={4}
-                      className="relative"
-                    />
+                    <Ruler orientation="vertical" count={3} majorEvery={3} tickGap={4} className="relative" />
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-[13px] text-white">{run.title}</p>
@@ -189,15 +183,14 @@ export default function RunsPage() {
                   {run.agent}
                 </span>
 
-                <span
-                  className={cn(
-                    "inline-flex w-fit items-center gap-1.5 rounded-[3px] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.16em]",
-                    status.className
+                <HudPill className={status.className}>
+                  {run.status === "completed" ? (
+                    <Check className="size-2.5" aria-hidden="true" />
+                  ) : (
+                    <X className="size-2.5" aria-hidden="true" />
                   )}
-                >
-                  <status.Icon className="size-2.5" aria-hidden="true" />
                   {status.label}
-                </span>
+                </HudPill>
 
                 <span className="font-mono text-[11px] tabular-nums text-white/75">
                   {run.duration}

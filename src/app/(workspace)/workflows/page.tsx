@@ -5,13 +5,16 @@ import Link from "next/link";
 import { m } from "motion/react";
 import { ArrowUpRight, Clock3, PlayCircle, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CrossMark } from "@/components/hud/CrossMark";
+import { HudButton } from "@/components/hud/HudButton";
+import { HudFrame } from "@/components/hud/HudFrame";
 import { HudPill } from "@/components/hud/HudPill";
 import { MonoLabel } from "@/components/hud/MonoLabel";
-import { PillButton } from "@/components/hud/PillButton";
+import { Ruler } from "@/components/hud/Ruler";
 import { SectionTag } from "@/components/hud/SectionTag";
 
 import { Stagger } from "@/components/motion/Stagger";
-import { bentoCard, layoutSpring } from "@/components/motion/variants";
+import { bentoCard, drawLine, layoutSpring, stagger } from "@/components/motion/variants";
 import { useMotionSafe } from "@/components/motion/useMotionSafe";
 
 type WorkflowKind = "scheduled" | "ondemand";
@@ -92,7 +95,7 @@ export default function WorkflowsPage() {
             Recurring jobs your agents run without supervision, every step logged.
           </p>
         </div>
-        <PillButton href="/dashboard/agent">New workflow</PillButton>
+        <HudButton href="/dashboard/agent">New workflow</HudButton>
       </m.div>
 
       <m.div variants={safe(bentoCard)} className="flex flex-wrap items-center justify-between gap-3">
@@ -126,7 +129,7 @@ export default function WorkflowsPage() {
 
         <div className="flex items-center gap-3">
           <MonoLabel>{visible.length} workflows</MonoLabel>
-          
+          <Ruler count={24} majorEvery={4} tickGap={7} className="w-32" />
         </div>
       </m.div>
 
@@ -194,6 +197,93 @@ export default function WorkflowsPage() {
           </m.article>
         ))}
       </div>
+
+      {/* Node-and-edge diagram: HudFrame nodes, drawLine edges, CrossMark joints. */}
+      <m.div variants={safe(stagger)} className="space-y-3">
+        <div className="flex items-center gap-2">
+          <MonoLabel>Morning cash brief · 5 steps</MonoLabel>
+        </div>
+
+        <div className="relative">
+          <svg
+            viewBox="0 0 100 20"
+            preserveAspectRatio="none"
+            className="absolute inset-0 w-full h-48 overflow-visible"
+            aria-hidden="true"
+          >
+            {/* Edges: drawLine with stagger. */}
+            <m.path
+              variants={safe(drawLine)}
+              initial="hidden"
+              animate="show"
+              d="M 8 10 L 28 10"
+              fill="none"
+              stroke="rgb(255 255 255 / 0.25)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              style={{ transitionDelay: "0ms" }}
+            />
+            <m.path
+              variants={safe(drawLine)}
+              initial="hidden"
+              animate="show"
+              d="M 28 10 L 48 10"
+              fill="none"
+              stroke="rgb(255 255 255 / 0.25)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              style={{ transitionDelay: "60ms" }}
+            />
+            <m.path
+              variants={safe(drawLine)}
+              initial="hidden"
+              animate="show"
+              d="M 48 10 L 68 10"
+              fill="none"
+              stroke="rgb(255 255 255 / 0.25)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              style={{ transitionDelay: "120ms" }}
+            />
+            <m.path
+              variants={safe(drawLine)}
+              initial="hidden"
+              animate="show"
+              d="M 68 10 L 88 10"
+              fill="none"
+              stroke="rgb(255 255 255 / 0.25)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              style={{ transitionDelay: "180ms" }}
+            />
+
+            {/* CrossMark joints at each node connection. */}
+            <CrossMark size={9} className="absolute" style={{ left: "28%", top: "50%" }} />
+            <CrossMark size={9} className="absolute" style={{ left: "48%", top: "50%" }} />
+            <CrossMark size={9} className="absolute" style={{ left: "68%", top: "50%" }} />
+          </svg>
+
+          <div className="relative flex justify-between">
+            {[
+              { label: "Fetch", sub: "13-week forecast" },
+              { label: "Score", sub: "Buyer risk" },
+              { label: "Draft", sub: "Agent write" },
+              { label: "Review", sub: "Human queue" },
+              { label: "Post", sub: "Dashboard" },
+            ].map((step, index) => (
+              <HudFrame key={index} className="flex-1! max-w-[16rem]">
+                <MonoLabel>Step {index + 1}</MonoLabel>
+                <h3 className="mt-2 font-display text-[clamp(1rem,1.2vw,1.125rem)] leading-tight tracking-[-0.01em]">
+                  {step.label}
+                </h3>
+                <p className="mt-1 font-sans text-[12px] leading-5 text-white/75">
+                  {step.sub}
+                </p>
+              </HudFrame>
+            ))}
+          </div>
+        </div>
+      </m.div>
 
       <m.div
         variants={safe(bentoCard)}

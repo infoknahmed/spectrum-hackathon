@@ -2,9 +2,10 @@
 
 import { m } from "motion/react";
 import { useState } from "react";
-import { areaFade, lineDraw } from "@/components/motion/variants";
+import { drawLine, bandIn } from "@/components/motion/variants";
 import { useMotionSafe } from "@/components/motion/useMotionSafe";
-import { TickRail } from "@/components/hud/TickRail";
+import { Ruler } from "@/components/hud/Ruler";
+import { HudPill } from "@/components/hud/HudPill";
 import { formatPaise, formatPaiseCompact } from "@/lib/money";
 import type { CashWeek } from "@/lib/dashboard-data";
 import { cn } from "@/lib/utils";
@@ -18,8 +19,9 @@ const HEIGHT = 88;
 const GRID_STEPS = [0, 1, 2, 3, 4];
 
 /**
- * 13-week closing balance. The line draws once on mount (`lineDraw`), the area
- * fades in behind it, and later scenario swaps re-render without re-animating.
+ * 13-week closing balance. The line draws once on mount (`drawLine`), the
+ * confidence band fades in behind it (`bandIn`), and later scenario swaps
+ * re-render without re-animating.
  */
 export function CashForecastChart({ weeks }: CashForecastChartProps) {
   const { safe } = useMotionSafe();
@@ -45,6 +47,10 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
     .join(" ");
   const areaPath = `${linePath} L 100 ${zeroY.toFixed(3)} L 0 ${zeroY.toFixed(3)} Z`;
   const gridValues = GRID_STEPS.map((step) => max - (span * step) / 4);
+
+  // First negative-week marker for the cash-out pill.
+  const firstNegative = weeks.findIndex((week) => week.closing_balance_paise < 0);
+  const cashOutWeek = firstNegative === -1 ? null : weeks[firstNegative].week_number;
 
   const active = hovered !== null ? points[hovered] : null;
 
@@ -96,14 +102,52 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
                 />
               ))}
 
+              {/* Zero line (cash-out): dashed red. */}
               <line
                 x1="0"
                 x2="100"
                 y1={zeroY}
                 y2={zeroY}
-                stroke="rgb(255 255 255 / 0.22)"
+                stroke="rgb(239 68 68 / 0.7)"
                 strokeWidth="1"
                 strokeDasharray="3 3"
+                vectorEffect="non-scaling-stroke"
+              />
+
+              {/* Horizontal axis line + ticks (ruler style). */}
+              <line
+                x1="0"
+                x2="100"
+                y1="94"
+                y2="94"
+                stroke="rgb(255 255 255 / 0.25)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+              {weeks.map((week, index) => {
+                const x = weeks.length > 1 ? (index / (weeks.length - 1)) * 100 : 0;
+                return (
+                  <line
+                    key={`tick-x-${week.week_number}`}
+                    x1={x}
+                    x2={x}
+                    y1="94"
+                    y2="96"
+                    stroke="rgb(255 255 255 / 0.3)"
+                    strokeWidth="1"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+
+              {/* Vertical axis line. */}
+              <line
+                x1="0"
+                x2="0"
+                y1="6"
+                y2="94"
+                stroke="rgb(255 255 255 / 0.25)"
+                strokeWidth="1"
                 vectorEffect="non-scaling-stroke"
               />
 
@@ -136,14 +180,14 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
               })}
 
               <m.path
-                variants={safe(areaFade)}
+                variants={safe(bandIn)}
                 initial="hidden"
                 animate="show"
                 d={areaPath}
                 fill="url(#forecast-area)"
               />
               <m.path
-                variants={safe(lineDraw)}
+                variants={safe(drawLine)}
                 initial="hidden"
                 animate="show"
                 d={linePath}
@@ -168,6 +212,16 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
                 />
               ))}
             </svg>
+
+            {/* Cash-out pill near the zero line. */}
+            {cashOutWeek ? (
+              <div
+                className="absolute left-0.5 z-10"
+                style={{ top: `${zeroY}%`, transform: "translateY(-50%)" }}
+              >
+                <HudPill>CASH-OUT WEEK {cashOutWeek}</HudPill>
+              </div>
+            ) : null}
 
             {/* Hover targets, one per week. Tooltip is solid, never translucent. */}
             <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
@@ -221,7 +275,7 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
           </div>
 
           <div className="mt-3">
-            <TickRail count={weeks.length * 4} majorEvery={4} tickGap={6} />
+            <Ruler count={weeks.length * 4} majorEvery={4} tickGap={6} />
           </div>
         </div>
       </div>
