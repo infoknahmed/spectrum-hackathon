@@ -1,44 +1,35 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { XCircle } from "lucide-react";
+import { AlertTriangle, Check, X } from "lucide-react";
+import { getAiHealth, type AiHealthStatus } from "@/lib/api";
 import { cn } from "@/lib/utils";
-
-type AiHealthStatus = {
-  provider: string;
-  latency: number;
-  status: "ok" | "degraded" | "down";
-};
 
 interface AiStatusPillProps {
   className?: string;
 }
 
+/** AI health. Status always carries a word and an icon, never color alone. */
 export function AiStatusPill({ className }: AiStatusPillProps = {}) {
   const { data, error, isLoading } = useQuery<AiHealthStatus, Error>({
-    queryKey: ["/api/v1/ai/health"],
-    queryFn: async () => {
-      const res = await fetch("/api/v1/ai/health");
-      if (!res.ok) {
-        throw new Error("AI health check failed");
-      }
-      return res.json();
-    },
-    staleTime: 30_000,
-    gcTime: 60_000,
+    queryKey: ["ai-health"],
+    queryFn: () => getAiHealth(),
+    staleTime: 60_000,
+    gcTime: 300_000,
   });
 
   if (isLoading) {
     return (
       <div
         className={cn(
-          "flex h-10 items-center gap-2 rounded-full border border-white/[0.06] bg-zinc-800/60 px-3",
+          "flex h-8 items-center gap-2 rounded-[3px] border border-white/15 px-2.5",
           className
         )}
         aria-label="Checking AI status"
       >
-        <span className="size-1.5 animate-pulse rounded-full bg-zinc-400" />
-        <span className="hidden text-[11px] font-medium text-zinc-400 sm:inline">Checking</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">
+          AI · checking
+        </span>
       </div>
     );
   }
@@ -47,52 +38,38 @@ export function AiStatusPill({ className }: AiStatusPillProps = {}) {
     return (
       <div
         className={cn(
-          "flex h-10 items-center gap-2 rounded-full border border-red-400/20 bg-red-400/10 px-3 text-red-400",
+          "flex h-8 items-center gap-2 rounded-[3px] border border-loss/40 px-2.5 text-loss",
           className
         )}
         aria-label="AI service unavailable"
       >
-        <XCircle className="size-3.5 shrink-0" />
-        <span className="hidden text-[11px] font-medium sm:inline">AI offline</span>
+        <X className="size-3 shrink-0" aria-hidden="true" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.16em]">AI offline</span>
       </div>
     );
   }
 
   const tone = {
-    ok: {
-      pill: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
-      dot: "bg-emerald-400",
-    },
-    degraded: {
-      pill: "border-amber-400/20 bg-amber-400/10 text-amber-300",
-      dot: "bg-amber-400",
-    },
-    down: {
-      pill: "border-red-400/20 bg-red-400/10 text-red-400",
-      dot: "bg-red-400",
-    },
+    ok: { className: "border-gain/35 text-gain", Icon: Check, label: "AI online" },
+    degraded: { className: "border-warn/35 text-warn", Icon: AlertTriangle, label: "AI degraded" },
+    down: { className: "border-loss/40 text-loss", Icon: X, label: "AI down" },
   }[data.status];
 
   return (
     <div
       className={cn(
-        "flex h-10 items-center gap-2 rounded-full border px-3 transition-colors",
-        tone.pill,
+        "flex h-8 items-center gap-2 rounded-[3px] border px-2.5",
+        tone.className,
         className
       )}
-      title={`${data.provider} · ${data.latency}ms latency`}
+      title={`${data.provider} · ${data.model} · ${data.latency}ms cached latency`}
       aria-label={`AI status: ${data.status}, ${data.provider}, ${data.latency} milliseconds`}
     >
-      <span className="relative flex size-2 shrink-0">
-        <span
-          className={cn("absolute inline-flex size-full animate-ping rounded-full opacity-60", tone.dot)}
-        />
-        <span className={cn("relative inline-flex size-2 rounded-full", tone.dot)} />
+      <tone.Icon className="size-3 shrink-0" aria-hidden="true" />
+      <span className="font-mono text-[10px] uppercase tracking-[0.16em]">{tone.label}</span>
+      <span className="hidden font-mono text-[10px] tabular-nums text-white/55 lg:inline">
+        {data.latency}ms
       </span>
-      <span className="hidden text-[11px] font-medium tracking-tight sm:inline">
-        AI {data.status === "ok" ? "online" : data.status}
-      </span>
-      <span className="num hidden text-[10px] text-zinc-400 lg:inline">{data.latency}ms</span>
     </div>
   );
 }

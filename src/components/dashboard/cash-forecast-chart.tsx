@@ -1,7 +1,13 @@
 "use client";
 
-import { formatCompactLakh, formatLakh } from "@/lib/format";
+import { m } from "motion/react";
+import { useState } from "react";
+import { areaFade, lineDraw } from "@/components/motion/variants";
+import { useMotionSafe } from "@/components/motion/useMotionSafe";
+import { TickRail } from "@/components/hud/TickRail";
+import { formatPaise, formatPaiseCompact } from "@/lib/money";
 import type { CashWeek } from "@/lib/dashboard-data";
+import { cn } from "@/lib/utils";
 
 type CashForecastChartProps = {
   weeks: CashWeek[];
@@ -9,16 +15,24 @@ type CashForecastChartProps = {
 
 const TOP = 6;
 const HEIGHT = 88;
+const GRID_STEPS = [0, 1, 2, 3, 4];
 
+/**
+ * 13-week closing balance. The line draws once on mount (`lineDraw`), the area
+ * fades in behind it, and later scenario swaps re-render without re-animating.
+ */
 export function CashForecastChart({ weeks }: CashForecastChartProps) {
+  const { safe } = useMotionSafe();
+  const [hovered, setHovered] = useState<number | null>(null);
+
   const balances = weeks.map((week) => week.closing_balance_paise);
-  const allValues = [...balances, 0];
-  const max = Math.max(...allValues);
-  const min = Math.min(...allValues);
+  const max = Math.max(...balances, 0);
+  const min = Math.min(...balances, 0);
   const span = max - min || 1;
 
   const toY = (value: number) => TOP + ((max - value) / span) * HEIGHT;
   const zeroY = toY(0);
+
   const points = balances.map((value, index) => ({
     x: weeks.length > 1 ? (index / (weeks.length - 1)) * 100 : 0,
     y: toY(value),
@@ -26,157 +40,201 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
     week: weeks[index],
   }));
 
-  const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
-  const areaPath = `${linePath} L 100 ${zeroY} L 0 ${zeroY} Z`;
+  const linePath = points
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(3)} ${point.y.toFixed(3)}`)
+    .join(" ");
+  const areaPath = `${linePath} L 100 ${zeroY.toFixed(3)} L 0 ${zeroY.toFixed(3)} Z`;
+  const gridValues = GRID_STEPS.map((step) => max - (span * step) / 4);
 
-  const gridValues = [0, 1, 2, 3, 4].map((step) => max - (span * step) / 4);
-  const barWidth = Math.max(100 / Math.max(weeks.length, 1) / 2.4, 2.2);
+  const active = hovered !== null ? points[hovered] : null;
 
   return (
     <div className="mt-5">
-      <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-2 sm:grid-cols-[3.5rem_minmax(0,1fr)]">
-        <div className="relative h-48 text-right text-[10px] tabular-nums text-zinc-500 sm:h-56">
+      <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3">
+        <div className="relative h-48 sm:h-56" aria-hidden="true">
           {gridValues.map((value, index) => (
             <span
-              key={`${value}-${index}`}
-              className="absolute right-0 -translate-y-1/2 whitespace-nowrap"
+              key={`label-${index}`}
+              className="absolute right-0 -translate-y-1/2 font-mono text-[10px] tabular-nums text-white/60"
               style={{ top: `${TOP + (HEIGHT / 4) * index}%` }}
             >
-              {formatCompactLakh(value)}
+              {formatPaiseCompact(value)}
             </span>
           ))}
         </div>
 
         <div>
-          <div className="relative h-48 overflow-hidden sm:h-56">
+          <div
+            className="relative h-48 sm:h-56"
+            onPointerLeave={() => setHovered(null)}
+            role="img"
+            aria-label="Thirteen week cash forecast, closing balance by week"
+          >
             <svg
               viewBox="0 0 100 100"
               preserveAspectRatio="none"
-              className="absolute inset-0 h-full w-full overflow-visible"
-              role="img"
-              aria-label="13-week cash forecast chart"
+              className="absolute inset-0 size-full overflow-visible"
+              aria-hidden="true"
             >
               <defs>
-                <linearGradient id="cash-area" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#34d399" stopOpacity="0.32" />
-                  <stop offset="70%" stopColor="#10b981" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="cash-line" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#a3e635" />
-                  <stop offset="55%" stopColor="#34d399" />
-                  <stop offset="100%" stopColor="#2dd4bf" />
+                <linearGradient id="forecast-area" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#7fa4d5" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#7fa4d5" stopOpacity="0" />
                 </linearGradient>
               </defs>
 
-              {gridValues.map((value, index) => (
+              {GRID_STEPS.map((step) => (
                 <line
-                  key={`grid-${index}`}
+                  key={`grid-${step}`}
                   x1="0"
                   x2="100"
-                  y1={TOP + (HEIGHT / 4) * index}
-                  y2={TOP + (HEIGHT / 4) * index}
-                  stroke="rgba(255,255,255,0.055)"
+                  y1={TOP + (HEIGHT / 4) * step}
+                  y2={TOP + (HEIGHT / 4) * step}
+                  stroke="rgb(255 255 255 / 0.07)"
                   strokeWidth="1"
                   vectorEffect="non-scaling-stroke"
                 />
               ))}
-
-              {weeks.map((week, index) => {
-                const x = weeks.length > 1 ? (index / (weeks.length - 1)) * 100 : 0;
-                const outflowHeight = (week.outflow_paise / span) * HEIGHT;
-                const inflowHeight = (week.inflow_paise / span) * HEIGHT;
-                return (
-                  <g key={week.week_number}>
-                    {week.outflow_paise > 0 && (
-                      <rect
-                        x={x - barWidth / 2}
-                        y={zeroY}
-                        width={barWidth}
-                        height={outflowHeight}
-                        rx="0.6"
-                        fill="rgba(248,113,113,0.16)"
-                      />
-                    )}
-                    {week.inflow_paise > 0 && (
-                      <rect
-                        x={x - barWidth / 2}
-                        y={zeroY - inflowHeight}
-                        width={barWidth}
-                        height={inflowHeight}
-                        rx="0.6"
-                        fill="rgba(163,230,53,0.22)"
-                      />
-                    )}
-                  </g>
-                );
-              })}
 
               <line
                 x1="0"
                 x2="100"
                 y1={zeroY}
                 y2={zeroY}
-                stroke="rgba(248,113,113,0.45)"
+                stroke="rgb(255 255 255 / 0.22)"
                 strokeWidth="1"
-                strokeDasharray="4 4"
+                strokeDasharray="3 3"
                 vectorEffect="non-scaling-stroke"
               />
 
-              <path d={areaPath} fill="url(#cash-area)" />
-              <path
+              {weeks.map((week, index) => {
+                const x = weeks.length > 1 ? (index / (weeks.length - 1)) * 100 : 0;
+                const outflowHeight = (week.outflow_paise / span) * HEIGHT * 10;
+                const inflowHeight = (week.inflow_paise / span) * HEIGHT * 10;
+                return (
+                  <g key={week.week_number}>
+                    {week.outflow_paise > 0 ? (
+                      <rect
+                        x={x - 0.7}
+                        y={zeroY}
+                        width="1.4"
+                        height={Math.min(outflowHeight, 100 - zeroY)}
+                        fill="rgb(255 255 255 / 0.06)"
+                      />
+                    ) : null}
+                    {week.inflow_paise > 0 ? (
+                      <rect
+                        x={x - 0.7}
+                        y={Math.max(zeroY - inflowHeight, 0)}
+                        width="1.4"
+                        height={Math.min(inflowHeight, zeroY)}
+                        fill="rgb(255 255 255 / 0.12)"
+                      />
+                    ) : null}
+                  </g>
+                );
+              })}
+
+              <m.path
+                variants={safe(areaFade)}
+                initial="hidden"
+                animate="show"
+                d={areaPath}
+                fill="url(#forecast-area)"
+              />
+              <m.path
+                variants={safe(lineDraw)}
+                initial="hidden"
+                animate="show"
                 d={linePath}
                 fill="none"
-                stroke="url(#cash-line)"
-                strokeWidth="2.4"
+                stroke="#7fa4d5"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
+
+              {points.map((point) => (
+                <circle
+                  key={`dot-${point.week.week_number}`}
+                  cx={point.x}
+                  cy={point.y}
+                  r="0.9"
+                  fill="#0f1626"
+                  stroke="#7fa4d5"
+                  strokeWidth="1"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
             </svg>
 
-            {points.map((point) => (
-              <span
-                key={point.week.week_number}
-                title={`Week ${point.week.week_number}: ${formatLakh(point.value)} closing balance`}
-                className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-300 shadow-[0_0_8px_rgba(52,211,153,0.85)] ring-2 ring-zinc-900/60"
-                style={{ left: `${point.x}%`, top: `${point.y}%` }}
-              />
-            ))}
+            {/* Hover targets, one per week. Tooltip is solid, never translucent. */}
+            <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
+              {points.map((point, index) => (
+                <button
+                  key={`hit-${point.week.week_number}`}
+                  type="button"
+                  className="h-full w-full cursor-crosshair bg-transparent focus-visible:outline-1 focus-visible:outline-sky-light"
+                  aria-label={`Week ${point.week.week_number}: ${formatPaise(point.value)} closing balance`}
+                  onPointerEnter={() => setHovered(index)}
+                  onFocus={() => setHovered(index)}
+                  onBlur={() => setHovered(null)}
+                />
+              ))}
+            </div>
 
-            <span
-              className="absolute right-0 -translate-y-full pb-1 text-[9px] font-medium uppercase tracking-wider text-red-400/80"
-              style={{ top: `${zeroY}%` }}
-            >
-              zero
-            </span>
+            {active ? (
+              <div
+                className="pointer-events-none absolute top-1 z-10 min-w-36 rounded-[4px] border border-white/15 bg-ink-900 p-2.5 transition-opacity duration-100"
+                style={{
+                  left: `${Math.min(Math.max(active.x, 6), 94)}%`,
+                  transform: "translateX(-50%)",
+                }}
+              >
+                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/60">
+                  Week {active.week.week_number}
+                </p>
+                <p className="mt-1 font-mono text-[13px] tabular-nums text-white">
+                  {formatPaise(active.value)}
+                </p>
+                <p className="mt-0.5 font-mono text-[9px] tabular-nums text-white/60">
+                  in {formatPaise(active.week.inflow_paise)} · out{" "}
+                  {formatPaise(active.week.outflow_paise)}
+                </p>
+              </div>
+            ) : null}
           </div>
 
-          <div className="mt-2 flex justify-between text-[9px] text-zinc-500 sm:text-[10px]">
+          <div className="mt-2 flex justify-between">
             {weeks.map((week) => (
               <span
-                key={week.week_number}
-                className={week.week_number % 2 === 0 ? "hidden sm:block" : "block"}
+                key={`x-${week.week_number}`}
+                className={cn(
+                  "font-mono text-[10px] tabular-nums text-white/60",
+                  week.week_number % 2 === 0 && "hidden sm:inline"
+                )}
               >
                 W{week.week_number}
               </span>
             ))}
           </div>
+
+          <div className="mt-3">
+            <TickRail count={weeks.length * 4} majorEvery={4} tickGap={6} />
+          </div>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-zinc-500">
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/60">
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-lime-300" />
-          Inflow
+          <span className="h-px w-4 bg-sky-haze" /> Closing balance
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-red-400/70" />
-          Outflow
+          <span className="h-2 w-px bg-white/40" /> Inflow
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-0.5 w-4 rounded-full bg-emerald-400" />
-          Closing balance
+          <span className="h-2 w-px bg-white/20" /> Outflow
         </span>
       </div>
     </div>
