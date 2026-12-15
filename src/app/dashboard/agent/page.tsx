@@ -1,251 +1,418 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { m } from "motion/react";
+import {
+  Bot,
+  Check,
+  FileCheck2,
+  MessageCircle,
+  Play,
+  Sparkles,
+  Square,
+  Wrench,
+  X,
+} from "lucide-react";
+import { getAgentRun, getProposals, runAgent } from "@/lib/api";
+import { AGENTS } from "@/lib/dashboard-data";
+import type { AgentRunEvent, AgentRunEventType, Proposal } from "@/lib/golden-cache";
+import { formatPaise } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
-import { Bot, Clock, MessageCircle, RefreshCw } from "lucide-react";
+import { Chip } from "@/components/hud/Chip";
+import { MonoLabel } from "@/components/hud/MonoLabel";
+import { SectionTag } from "@/components/hud/SectionTag";
+import { TickRail } from "@/components/hud/TickRail";
+import { NegotiationDialog } from "@/components/dashboard/negotiation-dialog";
+import { ProposalNegotiationDialog } from "@/components/dashboard/proposal-dialog";
+import { Stagger } from "@/components/motion/Stagger";
+import { bentoCard, rowEnter } from "@/components/motion/variants";
+import { useMotionSafe } from "@/components/motion/useMotionSafe";
 
-type Agent = {
-  id: string;
-  name: string;
-  status: string;
-  role: string;
+const EVENT_ICON: Record<AgentRunEventType, typeof Play> = {
+  run_started: Play,
+  thought: Sparkles,
+  tool_call: Wrench,
+  tool_result: MessageCircle,
+  proposal_created: FileCheck2,
+  run_completed: Check,
 };
 
-type TimelineEvent = {
-  id: number;
-  type: string;
-  text: string;
-  timestamp: string;
-};
+const RISK_LABEL = { low: "LOW", medium: "MED", high: "HIGH" } as const;
 
-type Proposal = {
-  id: string;
-  kind: string;
-  title: string;
-  summary: string;
-  riskLevel: "high" | "medium" | "low";
-  status: string;
-};
+function ConsoleSkeleton() {
+  return (
+    <div className="space-y-4" aria-hidden="true">
+      <div className="h-16 rounded-xl border border-white/10 bg-white/[0.03]" />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[15rem_minmax(0,1fr)_19rem]">
+        <div className="h-72 rounded-xl border border-white/10 bg-white/[0.03]" />
+        <div className="h-[28rem] rounded-xl border border-white/10 bg-white/[0.03]" />
+        <div className="h-72 rounded-xl border border-white/10 bg-white/[0.03]" />
+      </div>
+    </div>
+  );
+}
 
 export default function AgentConsolePage() {
-  const agents: Agent[] = [
-    { id: "cash", name: "Cash Agent", status: "active", role: "Cashflow forecasting" },
-    { id: "stock", name: "Stock Agent", status: "active", role: "Inventory monitoring" },
-    { id: "collections", name: "Collections Agent", status: "active", role: "Overdue reminders" },
-  ];
+  const { safe } = useMotionSafe();
+  const [liveEvents, setLiveEvents] = useState<AgentRunEvent[] | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [decisions, setDecisions] = useState<Record<string, "approved" | "rejected">>({});
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
 
-  const timelineEvents: TimelineEvent[] = [
-    {
-      id: 1,
-      type: "thought",
-      text: "Start with the 13-week cash forecast under the likely scenario to see when cash runs out.",
-      timestamp: "09:15:01",
-    },
-    {
-      id: 2,
-      type: "tool_call",
-      text: "forecast_cash",
-      timestamp: "09:15:02",
-    },
-    {
-      id: 3,
-      type: "tool_result",
-      text: "Closing balance week 1: 6,500,000 paise",
-      timestamp: "09:15:02",
-    },
-    {
-      id: 4,
-      type: "thought",
-      text: "Cash goes negative in week 5. Collecting overdue invoices is the fastest lever.",
-      timestamp: "09:15:03",
-    },
-    {
-      id: 5,
-      type: "tool_call",
-      text: "rank_overdue",
-      timestamp: "09:15:04",
-    },
-    {
-      id: 6,
-      type: "tool_result",
-      text: "Top 3 overdue: Gupta Traders (1.3M), Sharma Hardware (1.8M), Verma Electricals (1.4M)",
-      timestamp: "09:15:04",
-    },
-    {
-      id: 7,
-      type: "thought",
-      text: "Four products are at risk. Compare supplier quotes so reorders land before the projected stockout.",
-      timestamp: "09:15:08",
-    },
-    {
-      id: 8,
-      type: "tool_call",
-      text: "quote_suppliers",
-      timestamp: "09:15:09",
-    },
-    {
-      id: 9,
-      type: "tool_result",
-      text: "Quotes received for PVC, Copper Wire, MCB, LED",
-      timestamp: "09:15:10",
-    },
-    {
-      id: 10,
-      type: "proposal_created",
-      text: "Proposal: Collect 1300000 paise from Gupta Traders",
-      timestamp: "09:15:11",
-    },
-    {
-      id: 11,
-      type: "proposal_created",
-      text: "Proposal: Reorder Copper Wire 1.5sqmm",
-      timestamp: "09:15:12",
-    },
-    {
-      id: 12,
-      type: "run_completed",
-      text: "Cash turns negative in week 5. Two actions prepared.",
-      timestamp: "09:15:13",
-    },
-  ];
+  const { data: recordedEvents, isLoading: eventsLoading } = useQuery<AgentRunEvent[]>({
+    queryKey: ["agent-run"],
+    queryFn: ({ signal }) => getAgentRun(signal),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  });
 
-  const proposals: Proposal[] = [
-    {
-      id: "prop_demo_0001",
-      kind: "purchase_order",
-      title: "Reorder Copper Wire 1.5sqmm",
-      summary: "112 units from Bharat Electricals for 3920000 paise, arriving in 4 days, before the 2026-12-14 stockout.",
-      riskLevel: "high",
-      status: "pending",
-    },
-    {
-      id: "prop_demo_0002",
-      kind: "collection_reminder",
-      title: "Collect 1300000 paise from Gupta Traders",
-      summary: "Invoice 103 is 15 days overdue; a polite reminder protects week-5 cash.",
-      riskLevel: "medium",
-      status: "pending",
-    },
-  ];
+  const { data: proposals, isLoading: proposalsLoading } = useQuery<Proposal[]>({
+    queryKey: ["proposals"],
+    queryFn: ({ signal }) => getProposals(signal),
+    staleTime: Number.POSITIVE_INFINITY,
+    retry: false,
+  });
 
-  function handleApprove(proposalId: string) {
-    console.log(`Approved proposal: ${proposalId}`);
+  const events = liveEvents ?? recordedEvents ?? [];
+  const eventCount = events.length;
+
+  useEffect(() => {
+    const container = timelineRef.current;
+    if (container) container.scrollTop = container.scrollHeight;
+  }, [eventCount]);
+
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
+
+  async function startRun() {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setLiveEvents([]);
+    setIsRunning(true);
+
+    try {
+      await runAgent({
+        signal: controller.signal,
+        onEvent: (event) => {
+          setLiveEvents((previous) => [...(previous ?? []), event]);
+        },
+      });
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        // Stream aborted or unavailable; the recorded run stays on screen.
+        setIsRunning(false);
+      }
+    } finally {
+      if (!controller.signal.aborted) setIsRunning(false);
+    }
   }
 
-  function handleReject(proposalId: string) {
-    console.log(`Rejected proposal: ${proposalId}`);
+  function stopRun() {
+    abortRef.current?.abort();
+    setIsRunning(false);
+  }
+
+  function decide(proposalId: string, decision: "approved" | "rejected") {
+    setDecisions((previous) => ({ ...previous, [proposalId]: decision }));
+  }
+
+  if (eventsLoading || proposalsLoading || !proposals) {
+    return <ConsoleSkeleton />;
+  }
+
+  const pending = proposals.filter((proposal) => !decisions[proposal.id]).length;
+  const activeProposal = proposals.find((proposal) => proposal.id === activeId) ?? null;
+  const activeDecision = activeProposal ? decisions[activeProposal.id] : undefined;
+
+  function openProposal(id: string) {
+    setActiveId(id);
+    setModalOpen(true);
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[16rem_minmax(0,1fr)_20rem] xl:items-start">
-      {/* Left Panel: Agent Roster */}
-      <div className="bento-card flex flex-col gap-4">
-        <h2 className="text-lg font-semibold tracking-tight text-white">Agent Roster</h2>
-        <div className="space-y-3">
-          {agents.map((agent) => (
-            <div
-              key={agent.id}
-              className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3 transition-colors hover:bg-white/[0.04]"
-            >
-              <Bot className="h-5 w-5 text-emerald-500" />
-              <div>
-                <p className="font-medium text-foreground">{agent.name}</p>
-                <p className="text-sm text-muted-foreground">{agent.role}</p>
-              </div>
-            </div>
-          ))}
+    <Stagger className="space-y-4">
+      <m.div
+        variants={safe(bentoCard)}
+        className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+      >
+        <div>
+          <SectionTag>Agent console</SectionTag>
+          <h1 className="mt-3 font-display text-[clamp(2.25rem,3.6vw,3.5rem)] font-normal leading-[1.04] tracking-[-0.015em] text-balance">
+            Watch OpsPilot think.
+          </h1>
+          <p className="mt-2 font-sans text-sm leading-6 text-white/75">
+            A recorded run, streamed one step at a time from the golden cache.
+          </p>
         </div>
-      </div>
 
-      {/* Middle Panel: Reasoning Timeline */}
-      <div className="bento-card flex flex-col gap-4">
-        <h2 className="text-lg font-semibold tracking-tight text-white">Reasoning Timeline</h2>
-        <div className="relative flex-1 space-y-2 overflow-y-auto">
-          {/* Glowing vertical timeline axis */}
-          <motion.div
-            className="absolute inset-y-0 left-[27px] w-px origin-top bg-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.6)]"
-            initial={{ scaleY: 0 }}
-            animate={{ scaleY: 1 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-          />
-          {timelineEvents.map((event, index) => (
-            <motion.div
-              key={event.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: index * 0.08 }}
-              className="relative flex items-start gap-3"
-            >
-              <div className="z-10 mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+        <div className="flex flex-wrap items-center gap-2">
+          <NegotiationDialog />
+          <button
+            type="button"
+            onClick={isRunning ? stopRun : startRun}
+            className={cn(
+              "inline-flex h-9 items-center gap-2 rounded-[4px] px-3.5 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+              isRunning
+                ? "border border-loss/40 text-loss hover:bg-loss/10"
+                : "bg-black text-white hover:bg-neutral-900"
+            )}
+          >
+            {isRunning ? (
+              <Square className="size-3 fill-current" aria-hidden="true" />
+            ) : (
+              <Play className="size-3 fill-current" aria-hidden="true" />
+            )}
+            {isRunning ? "Stop run" : "Run agent"}
+          </button>
+        </div>
+      </m.div>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[15rem_minmax(0,1fr)_19rem] xl:items-start">
+        {/* Roster */}
+        <m.article variants={safe(bentoCard)} className="card-surface">
+          <div className="flex items-center justify-between">
+            <MonoLabel>Agent roster</MonoLabel>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/60">
+              <span className="size-1.5 rounded-full bg-gain" aria-hidden="true" />3 online
+            </span>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            {AGENTS.map((agent) => (
               <div
-                className={cn(
-                  "min-w-0 flex-1 rounded-xl border-b border-border/20 p-3 transition-colors last:border-0 hover:bg-card/50",
-                  event.type === "thought" && "border-l-2 border-emerald-400",
-                  event.type === "tool_call" && "border-l-2 border-sky-400",
-                  event.type === "tool_result" && "border-l-2 border-teal-400",
-                  event.type === "proposal_created" && "border-l-2 border-amber-400",
-                  event.type === "run_completed" && "border-l-2 border-violet-400"
-                )}
+                key={agent.id}
+                className="flex items-center gap-2.5 rounded-[4px] border border-white/10 px-2.5 py-2"
               >
-                <div className="mb-1 flex items-center gap-2">
-                  {event.type === "thought" && <Clock className="h-4 w-4 text-muted-foreground" />}
-                  {event.type === "tool_call" && <Bot className="h-4 w-4 text-muted-foreground" />}
-                  {event.type === "tool_result" && <MessageCircle className="h-4 w-4 text-muted-foreground" />}
-                  {event.type === "proposal_created" && <Bot className="h-4 w-4 text-muted-foreground" />}
-                  {event.type === "run_completed" && <RefreshCw className="h-4 w-4 text-muted-foreground" />}
-                  <span className="font-mono text-xs text-muted-foreground">{event.type}</span>
+                <span className="grid size-7 shrink-0 place-items-center rounded-[3px] border border-white/15 font-mono text-[9px] text-white/80">
+                  {agent.initials}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[12px] text-white">{agent.name}</p>
+                  <p className="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-white/60">
+                    {agent.role}
+                  </p>
                 </div>
-                <p className="text-sm leading-relaxed text-foreground/90">{event.text}</p>
-                <p className="text-xs text-muted-foreground">{event.timestamp}</p>
               </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
+            ))}
+          </div>
 
-      {/* Right Panel: Approval Inbox */}
-      <div className="bento-card flex flex-col gap-4">
-        <h2 className="text-lg font-semibold tracking-tight text-white">Approval Inbox</h2>
-        <div className="flex-1 space-y-3 overflow-y-auto">
-          {proposals.map((proposal) => (
-            <div
-              key={proposal.id}
-              className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 transition-all hover:border-emerald-400/40"
-            >
-              <div className="mb-2 flex items-start justify-between">
-                <h3 className="font-medium text-foreground">{proposal.title}</h3>
-                <span
+          <div className="mt-4 border-t border-white/10 pt-3">
+            <MonoLabel>Demo mode</MonoLabel>
+            <p className="mt-2 font-sans text-[12px] leading-5 text-white/75">
+              Every thought, quote and proposal is pre-recorded. The run streams at 1s per step.
+            </p>
+          </div>
+        </m.article>
+
+        {/* Timeline */}
+        <m.article variants={safe(bentoCard)} className="card-surface">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <MonoLabel>Reasoning timeline</MonoLabel>
+              <h2 className="mt-2 font-display text-[clamp(1.25rem,1.6vw,1.5rem)] leading-tight tracking-[-0.01em]">
+                run_demo_0001
+              </h2>
+            </div>
+            <Chip>{isRunning ? "streaming" : "complete"}</Chip>
+          </div>
+
+          <p className="mt-2 font-mono text-[10px] tabular-nums text-white/60">
+            {events.length} events · 1s per step
+          </p>
+
+          <div
+            ref={timelineRef}
+            className="relative mt-4 max-h-[34rem] overflow-y-auto pr-1"
+          >
+            {events.length === 0 ? (
+              <div className="grid h-40 place-items-center rounded-[4px] border border-dashed border-white/15 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
+                Waiting for the first event
+              </div>
+            ) : (
+              <div className="relative">
+                {/* Spine: vertical hairline + tick ruler behind the event dots. */}
+                <div className="pointer-events-none absolute inset-y-0 left-3 w-px">
+                  <span className="hairline-draw-y absolute inset-0 block w-px origin-top bg-hair" />
+                  <div className="absolute inset-y-0 left-0 -translate-x-1/2">
+                    <TickRail
+                      orientation="vertical"
+                      count={Math.max(events.length * 2, 12)}
+                      majorEvery={4}
+                      tickGap={14}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2 pl-8">
+                  {events.map((event, index) => {
+                    const Icon = EVENT_ICON[event.type];
+                    const isLast = index === events.length - 1;
+                    return (
+                      <m.div
+                        key={`${event.seq}-${index}`}
+                        variants={safe(rowEnter)}
+                        initial="hidden"
+                        animate="show"
+                        className="relative rounded-[4px] border border-white/10 bg-white/[0.02] p-3"
+                      >
+                        <m.span
+                          layoutId={isLast ? "timeline-active-marker" : undefined}
+                          layout
+                          className={cn(
+                            "absolute -left-[1.65rem] top-4 size-1.5 -translate-x-1/2 rounded-full",
+                            isLast ? "bg-white" : "bg-white/40"
+                          )}
+                        />
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Icon className="size-3 text-white/60" aria-hidden="true" />
+                          <span className="rounded-[2px] bg-white/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/75">
+                            {event.type.replaceAll("_", " ")}
+                          </span>
+                          <span className="text-[12px] text-white/75">{event.label}</span>
+                          <span className="ml-auto font-mono text-[10px] tabular-nums text-white/55">
+                            {event.at}
+                          </span>
+                        </div>
+
+                        <p className="mt-1.5 font-sans text-[13px] leading-6 text-white/80">
+                          {event.text}
+                          {isLast && isRunning ? (
+                            <span
+                              aria-hidden="true"
+                              className="ml-0.5 inline-block h-3 w-px translate-y-0.5 animate-[caret-blink_1s_steps(1,end)_infinite] bg-white/70"
+                            />
+                          ) : null}
+                        </p>
+                      </m.div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+            <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">
+              <Bot className="size-3" aria-hidden="true" />
+              OpsPilot orchestrator
+            </span>
+            <MonoLabel>golden cache</MonoLabel>
+          </div>
+        </m.article>
+
+        {/* Approval inbox */}
+        <m.article variants={safe(bentoCard)} className="card-surface">
+          <div className="flex items-center justify-between">
+            <MonoLabel>Approval inbox</MonoLabel>
+            <Chip>{pending} pending</Chip>
+          </div>
+
+          <div className="mt-4 space-y-2">
+            {proposals.map((proposal) => {
+              const decision = decisions[proposal.id];
+              return (
+                <div
+                  key={proposal.id}
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide",
-                    proposal.riskLevel === "high"
-                      ? "bg-red-400/15 text-red-400"
-                      : proposal.riskLevel === "medium"
-                        ? "bg-amber-400/15 text-amber-300"
-                        : "bg-emerald-400/15 text-emerald-400"
+                    "relative rounded-[4px]",
+                    decision === "approved" && "text-gain"
                   )}
                 >
-                  {proposal.riskLevel}
-                </span>
-              </div>
-              <p className="text-sm text-muted-foreground/80">{proposal.summary}</p>
-              <div className="mt-3 flex gap-2">
-                <button
-                  className="flex-1 rounded-full bg-emerald-400 px-3 py-2 text-[12px] font-semibold text-zinc-950 transition-colors hover:bg-emerald-300"
-                  onClick={() => handleApprove(proposal.id)}
-                >
-                  Approve
-                </button>
-                <button
-                  className="flex-1 rounded-full bg-red-400/10 px-3 py-2 text-[12px] font-semibold text-red-400 transition-colors hover:bg-red-400/20"
-                  onClick={() => handleReject(proposal.id)}
-                >
-                  Reject
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+                  {/* Shared element: background/border only. */}
+                  <m.div
+                    layoutId={`negotiation-${proposal.id}`}
+                    transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.8 }}
+                    className="absolute inset-0 rounded-[4px] border border-white/10 bg-white/[0.02]"
+                  />
+                  <div className="relative p-3">
+                    <button
+                      type="button"
+                      onClick={() => openProposal(proposal.id)}
+                      className="block w-full text-left"
+                    >
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="text-[12px] font-medium leading-snug text-white">
+                          {proposal.title}
+                        </span>
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-[3px] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em]",
+                            proposal.risk_level === "high"
+                              ? "bg-loss text-ink-950"
+                              : proposal.risk_level === "medium"
+                                ? "bg-warn text-ink-950"
+                                : "bg-gain text-ink-950"
+                          )}
+                        >
+                          {RISK_LABEL[proposal.risk_level]}
+                        </span>
+                      </span>
+                      <span className="mt-1 block truncate font-mono text-[10px] uppercase tracking-[0.14em] text-white/60">
+                        {proposal.counterparty}
+                      </span>
+                      <span className="mt-1 block font-mono text-[13px] tabular-nums text-white">
+                        {formatPaise(proposal.amount_paise)}
+                      </span>
+                    </button>
+
+                    {decision ? (
+                      <p
+                        className={cn(
+                          "mt-2 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em]",
+                          decision === "approved" ? "text-gain" : "text-loss"
+                        )}
+                      >
+                        {decision === "approved" ? (
+                          <Check className="size-3" aria-hidden="true" />
+                        ) : (
+                          <X className="size-3" aria-hidden="true" />
+                        )}
+                        {decision}
+                      </p>
+                    ) : (
+                      <div className="mt-2 flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => decide(proposal.id, "approved")}
+                          className="inline-flex h-6 flex-1 items-center justify-center gap-1 rounded-[2px] bg-white/15 font-mono text-[9px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        >
+                          <Check className="size-2.5" aria-hidden="true" />
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => decide(proposal.id, "rejected")}
+                          className="inline-flex h-6 flex-1 items-center justify-center gap-1 rounded-[2px] border border-white/15 font-mono text-[9px] uppercase tracking-[0.14em] text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        >
+                          <X className="size-2.5" aria-hidden="true" />
+                          Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </m.article>
       </div>
-    </div>
+
+      <ProposalNegotiationDialog
+        proposal={activeProposal}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onApprove={(id) => decide(id, "approved")}
+        onReject={(id) => decide(id, "rejected")}
+        decision={activeDecision}
+      />
+    </Stagger>
   );
 }
