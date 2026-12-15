@@ -1,8 +1,26 @@
-import { Inter } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const sans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
+const display = Newsreader({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal"],
+  variable: "--font-newsreader",
+  display: "swap",
+});
 
 export const metadata = {
   title: "OpsPilot — AI operations cockpit",
@@ -16,7 +34,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body
+        className={`${sans.variable} ${mono.variable} ${display.variable} font-sans antialiased`}
+      >
         <Providers>{children}</Providers>
       </body>
     </html>
