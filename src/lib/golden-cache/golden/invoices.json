@@ -1,0 +1,125 @@
+[
+  {
+    "id": "inv_001",
+    "invoiceNo": "INV/26/0001",
+    "customerId": "cust_001",
+    "customerName": "Sharma Hardware",
+    "date": "2026-01-15",
+    "supplyKind": "intra",
+    "lines": [
+      {
+        "productSku": "CU-1.5",
+        "productName": "Copper Wire 1.5sqmm",
+        "qtyMilli": 20000,
+        "qtyUnits": 20,
+        "ratePaise": 35000,
+        "discountPaise": 0,
+        "taxablePaise": 700000,
+        "cgst": 63000,
+        "sgst": 63000,
+        "igst": 0
+      },
+      {
+        "productSku": "CB-20A",
+        "productName": "Circuit Breaker 20A",
+        "qtyMilli": 10000,
+        "qtyUnits": 10,
+        "ratePaise": 45000,
+        "discountPaise": 20000,
+        "taxablePaise": 430000,
+        "cgst": 38700,
+        "sgst": 38700,
+        "igst": 0
+      }
+    ],
+    "totals": {
+      "taxablePaise": 1130000,
+      "cgstPaise": 101700,
+      "sgstPaise": 101700,
+      "igstPaise": 0,
+      "roundOffPaise": 0,
+      "grandTotalPaise": 1333400
+    },
+    "status": "issued",
+    "paidPaise": 1130000,
+    "dueDate": "2026-02-15"
+  },
+  {
+    "id": "inv_002",
+    "invoiceNo": "INV/26/0002",
+    "customerId": "cust_002",
+    "customerName": "Gupta Traders",
+    "date": "2026-02-20",
+    "supplyKind": "inter",
+    "lines": [
+      {
+        "productSku": "CU-1.5",
+        "productName": "Copper Wire 1.5sqmm",
+        "qtyMilli": 112000,
+        "qtyUnits": 112,
+        "ratePaise": 35000,
+        "discountPaise": 0,
+        "taxablePaise": 3920000,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 705600
+      }
+    ],
+    "totals": {
+      "taxablePaise": 3920000,
+      "cgstPaise": 0,
+      "sgstPaise": 0,
+      "igstPaise": 705600,
+      "roundOffPaise": 0,
+      "grandTotalPaise": 4625600
+    },
+    "status": "issued",
+    "paidPaise": 0,
+    "dueDate": "2026-03-22"
+  },
+  {
+    "id": "inv_003",
+    "invoiceNo": "INV/26/0003",
+    "customerId": "cust_003",
+    "customerName": "Verma Electricals",
+    "date": "2026-03-10",
+    "supplyKind": "inter",
+    "lines": [
+      {
+        "productSku": "TB-16G",
+        "productName": "Terminal Block 16G",
+        "qtyMilli": 25000,
+        "qtyUnits": 25,
+        "ratePaise": 12000,
+        "discountPaise": 0,
+        "taxablePaise": 300000,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 54000
+      },
+      {
+        "productSku": "CABLE-2.5",
+        "productName": "Copper Cable 2.5sqmm",
+        "qtyMilli": 40000,
+        "qtyUnits": 40,
+        "ratePaise": 58000,
+        "discountPaise": 100000,
+        "taxablePaise": 2220000,
+        "cgst": 0,
+        "sgst": 0,
+        "igst": 399600
+      }
+    ],
+    "totals": {
+      "taxablePaise": 2520000,
+      "cgstPaise": 0,
+      "sgstPaise": 0,
+      "igstPaise": 453600,
+      "roundOffPaise": 0,
+      "grandTotalPaise": 2973600
+    },
+    "status": "issued",
+    "paidPaise": 2973600,
+    "dueDate": "2026-04-10"
+  }
+]

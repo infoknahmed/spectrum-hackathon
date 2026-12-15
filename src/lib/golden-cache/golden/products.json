@@ -1,0 +1,90 @@
+[
+  {
+    "id": "prod_001",
+    "sku": "CU-1.5",
+    "name": "Copper Wire 1.5sqmm",
+    "hsn": "8544.10",
+    "unitCostPaise": 35000,
+    "reorderPointMilli": 40000,
+    "reorderQtyMilli": 112000,
+    "supplierId": "sup_001",
+    "category": "Cables"
+  },
+  {
+    "id": "prod_002",
+    "sku": "CB-20A",
+    "name": "Circuit Breaker 20A",
+    "hsn": "8536.20",
+    "unitCostPaise": 45000,
+    "reorderPointMilli": 20000,
+    "reorderQtyMilli": 50000,
+    "supplierId": "sup_002",
+    "category": "Breakers"
+  },
+  {
+    "id": "prod_003",
+    "sku": "TB-16G",
+    "name": "Terminal Block 16G",
+    "hsn": "8536.90",
+    "unitCostPaise": 12000,
+    "reorderPointMilli": 10000,
+    "reorderQtyMilli": 25000,
+    "supplierId": "sup_002",
+    "category": "Accessories"
+  },
+  {
+    "id": "prod_004",
+    "sku": "CABLE-2.5",
+    "name": "Copper Cable 2.5sqmm",
+    "hsn": "8544.10",
+    "unitCostPaise": 58000,
+    "reorderPointMilli": 30000,
+    "reorderQtyMilli": 80000,
+    "supplierId": "sup_001",
+    "category": "Cables"
+  },
+  {
+    "id": "prod_005",
+    "sku": "SWITCH-D66",
+    "name": "Switch D66 16A",
+    "hsn": "8536.20",
+    "unitCostPaise": 8500,
+    "reorderPointMilli": 5000,
+    "reorderQtyMilli": 15000,
+    "supplierId": "sup_003",
+    "category": "Switches"
+  },
+  {
+    "id": "prod_006",
+    "sku": "TUBE-EL",
+    "name": "LED Tube Light 36W",
+    "hsn": "9405.42",
+    "unitCostPaise": 3200,
+    "reorderPointMilli": 20000,
+    "reorderQtyMilli": 40000,
+    "supplierId": "sup_003",
+    "category": "Lighting"
+  },
+  {
+    "id": "prod_007",
+    "sku": "FUSE-5A",
+    "name": "Fuse 5A HRC",
+    "hsn": "8536.20",
+    "unitCostPaise": 4500,
+    "reorderPointMilli": 8000,
+    "reorderQtyMilli": 20000,
+    "supplierId": "sup_002",
+    "category": "Fuses"
+  },
+  {
+    "id": "prod_008",
+    "sku": "CABLE-4",
+    "name": "Copper Cable 4sqmm",
+    "hsn": "8544.10",
+    "unitCostPaise": 92000,
+    "reorderPointMilli": 15000,
+    "reorderQtyMilli": 30000,
+    "supplierId": "sup_001",
+    "category": "Cables"
+  }
+]

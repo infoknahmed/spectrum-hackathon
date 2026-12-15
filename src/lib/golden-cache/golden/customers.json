@@ -1,0 +1,90 @@
+[
+  {
+    "id": "cust_001",
+    "name": "Sharma Hardware",
+    "segment": "Wholesale",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "stateCode": "MH",
+    "gstin": "27ABCDE1234F1Z5",
+    "creditLimitPaise": 2000000,
+    "riskScore": 84
+  },
+  {
+    "id": "cust_002",
+    "name": "Gupta Traders",
+    "segment": "Wholesale",
+    "city": "Delhi",
+    "state": "Delhi",
+    "stateCode": "DL",
+    "gstin": "07ABCDE1234F1Z6",
+    "creditLimitPaise": 1500000,
+    "riskScore": 67
+  },
+  {
+    "id": "cust_003",
+    "name": "Verma Electricals",
+    "segment": "Project",
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "stateCode": "RJ",
+    "gstin": "08ABCDE1234F1Z7",
+    "creditLimitPaise": 1800000,
+    "riskScore": 54
+  },
+  {
+    "id": "cust_004",
+    "name": "Ashoka Traders",
+    "segment": "Retail",
+    "city": "Nagpur",
+    "state": "Maharashtra",
+    "stateCode": "MH",
+    "gstin": "27ABCDE1234F1Z8",
+    "creditLimitPaise": 800000,
+    "riskScore": 42
+  },
+  {
+    "id": "cust_005",
+    "name": "Nair & Sons",
+    "segment": "Distributor",
+    "city": "Kochi",
+    "state": "Kerala",
+    "stateCode": "KL",
+    "gstin": "32ABCDE1234F1Z9",
+    "creditLimitPaise": 1200000,
+    "riskScore": 28
+  },
+  {
+    "id": "cust_006",
+    "name": "Bharat Electricals",
+    "segment": "Wholesale",
+    "city": "Indore",
+    "state": "Madhya Pradesh",
+    "stateCode": "MP",
+    "gstin": "44ABCDE1234F1ZA",
+    "creditLimitPaise": 1000000,
+    "riskScore": 22
+  },
+  {
+    "id": "cust_007",
+    "name": "Sunrise Electricals",
+    "segment": "Retail",
+    "city": "Ahmedabad",
+    "state": "Gujarat",
+    "stateCode": "GJ",
+    "gstin": "24ABCDE1234F1ZB",
+    "creditLimitPaise": 600000,
+    "riskScore": 19
+  },
+  {
+    "id": "cust_008",
+    "name": "Metro Power",
+    "segment": "Project",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "stateCode": "MH",
+    "gstin": "27ABCDE1234F1ZC",
+    "creditLimitPaise": 500000,
+    "riskScore": 11
+  }
+]

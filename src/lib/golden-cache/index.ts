@@ -249,7 +249,7 @@ export const agents_run: AgentRunEvent[] = [
 /* Proposals                                                           */
 /* ------------------------------------------------------------------ */
 
-export type ProposalKind = "collection_reminder" | "purchase_order" | "supplier_negotiation";
+export type ProposalKind = "collection_reminder" | "purchase_order" | "supplier_negotiation" | "reorder_po";
 
 export type Proposal = {
   id: string;
@@ -478,3 +478,115 @@ export const negotiation_draft: NegotiationDraft = {
   ],
   estimated_cash_freed_paise: 3_920_000,
 };
+
+/* ------------------------------------------------------------------ */
+/* Business OS golden data (Phase 2)                                  */
+/* ------------------------------------------------------------------ */
+
+// Re-exported from golden/*.json — these are the read-only seeds the
+// provider hydrates from. The live backend is never called.
+export type Customer = {
+  id: string;
+  name: string;
+  segment: string;
+  city: string;
+  state: string;
+  stateCode: string;
+  gstin: string;
+  creditLimitPaise: number;
+  riskScore: number;
+};
+export type Product = {
+  id: string;
+  sku: string;
+  name: string;
+  hsn: string;
+  unitCostPaise: number;
+  reorderPointMilli: number;
+  reorderQtyMilli: number;
+  supplierId: string;
+  category: string;
+};
+export type Supplier = {
+  id: string;
+  name: string;
+  city: string;
+  state: string;
+  stateCode: string;
+  gstin: string;
+  leadDays: number;
+  contactNote: string;
+  paymentTermsBp: number;
+};
+export type Invoice = {
+  id: string;
+  invoiceNo: string;
+  customerId: string;
+  customerName: string;
+  date: string;
+  supplyKind: "intra" | "inter";
+  lines: Array<{
+    productSku: string;
+    productName: string;
+    qtyMilli: number;
+    qtyUnits: number;
+    ratePaise: number;
+    discountPaise: number;
+    taxablePaise: number;
+    cgst: number;
+    sgst: number;
+    igst: number;
+  }>;
+  totals: {
+    taxablePaise: number;
+    cgstPaise: number;
+    sgstPaise: number;
+    igstPaise: number;
+    roundOffPaise: number;
+    grandTotalPaise: number;
+  };
+  status: string;
+  paidPaise: number;
+  dueDate: string;
+};
+export type Movement = {
+  id: string;
+  productId: string;
+  qtyMilli: number;
+  kind: "in" | "out" | "adjustment";
+  at: string;
+  note: string;
+};
+export type PurchaseOrder = {
+  id: string;
+  supplierId: string;
+  supplierName: string;
+  status: "draft" | "pending" | "approved" | "rejected" | "executed";
+  lines: Array<{
+    productId: string;
+    productSku: string;
+    productName: string;
+    qtyMilli: number;
+    qtyUnits: number;
+    unitCostPaise: number;
+    totalCostPaise: number;
+  }>;
+  totalCostPaise: number;
+  leadDays: number;
+  dueWeek: number;
+  createdAt: string;
+  approvedAt?: string;
+};
+
+// Re-exports of the JSON seeds. These are typed via the above
+// interfaces; the JSON shape is asserted at the provider bootstrap.
+import customersSeed from "./golden/customers.json";
+export { customersSeed };
+import productsSeed from "./golden/products.json";
+export { productsSeed };
+import suppliersSeed from "./golden/suppliers.json";
+export { suppliersSeed };
+import posSeed from "./golden/pos.json";
+export { posSeed };
+import invoicesSeed from "./golden/invoices.json";
+export { invoicesSeed };

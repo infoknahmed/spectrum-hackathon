@@ -1,0 +1,35 @@
+[
+  {
+    "id": "sup_001",
+    "name": "Bharat Electricals",
+    "city": "Indore",
+    "state": "Madhya Pradesh",
+    "stateCode": "MP",
+    "gstin": "44ABCDE1234F1SA",
+    "leadDays": 4,
+    "contactNote": "Rohit Mehra · Key Accounts",
+    "paymentTermsBp": 3000
+  },
+  {
+    "id": "sup_002",
+    "name": "Rajasthan Electricals",
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "stateCode": "RJ",
+    "gstin": "08ABCDE1234F1SB",
+    "leadDays": 6,
+    "contactNote": "Priya Singh · Orders",
+    "paymentTermsBp": 3000
+  },
+  {
+    "id": "sup_003",
+    "name": "Kerala Lighting Co.",
+    "city": "Kochi",
+    "state": "Kerala",
+    "stateCode": "KL",
+    "gstin": "32ABCDE1234F1SC",
+    "leadDays": 8,
+    "contactNote": "Anil Kumar · Supply",
+    "paymentTermsBp": 3000
+  }
+]

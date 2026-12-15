@@ -18,6 +18,10 @@ const NAV_ITEMS = [
   { label: "Risk", href: "/risk" },
   { label: "Workflows", href: "/workflows" },
   { label: "Runs", href: "/runs" },
+  { label: "Billing", href: "/billing" },
+  { label: "Inventory", href: "/inventory" },
+  { label: "Import", href: "/import" },
+  { label: "QR", href: "/qr" },
   { label: "Settings", href: "/settings" },
 ] as const;
 

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "po_001",
+    "supplierId": "sup_001",
+    "supplierName": "Bharat Electricals",
+    "status": "approved",
+    "lines": [
+      {
+        "productId": "prod_001",
+        "productSku": "CU-1.5",
+        "productName": "Copper Wire 1.5sqmm",
+        "qtyMilli": 112000,
+        "qtyUnits": 112,
+        "unitCostPaise": 35000,
+        "totalCostPaise": 3920000
+      }
+    ],
+    "totalCostPaise": 3920000,
+    "leadDays": 4,
+    "dueWeek": 5,
+    "createdAt": "2026-12-09T09:15:10Z",
+    "approvedAt": "2026-12-09T09:42:00Z"
+  },
+  {
+    "id": "po_002",
+    "supplierId": "sup_002",
+    "supplierName": "Rajasthan Electricals",
+    "status": "draft",
+    "lines": [
+      {
+        "productId": "prod_002",
+        "productSku": "CB-20A",
+        "productName": "Circuit Breaker 20A",
+        "qtyMilli": 50000,
+        "qtyUnits": 50,
+        "unitCostPaise": 45000,
+        "totalCostPaise": 2250000
+      }
+    ],
+    "totalCostPaise": 2250000,
+    "leadDays": 6,
+    "dueWeek": 7,
+    "createdAt": "2026-12-10T14:00:00Z"
+  },
+  {
+    "id": "po_003",
+    "supplierId": "sup_003",
+    "supplierName": "Kerala Lighting Co.",
+    "status": "pending",
+    "lines": [
+      {
+        "productId": "prod_006",
+        "productSku": "TUBE-EL",
+        "productName": "LED Tube Light 36W",
+        "qtyMilli": 40000,
+        "qtyUnits": 40,
+        "unitCostPaise": 3200,
+        "totalCostPaise": 128000
+      }
+    ],
+    "totalCostPaise": 128000,
+    "leadDays": 8,
+    "dueWeek": 9,
+    "createdAt": "2026-12-11T10:30:00Z"
+  }
+]
