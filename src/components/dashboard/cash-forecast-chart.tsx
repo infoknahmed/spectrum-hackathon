@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 
 type CashForecastChartProps = {
   weeks: CashWeek[];
+  cashOutWeekBefore?: number | null;
+  cashOutWeekAfter?: number | null;
 };
 
 const TOP = 6;
@@ -23,7 +25,7 @@ const GRID_STEPS = [0, 1, 2, 3, 4];
  * confidence band fades in behind it (`bandIn`), and later scenario swaps
  * re-render without re-animating.
  */
-export function CashForecastChart({ weeks }: CashForecastChartProps) {
+export function CashForecastChart({ weeks, cashOutWeekBefore, cashOutWeekAfter }: CashForecastChartProps) {
   const { safe } = useMotionSafe();
   const [hovered, setHovered] = useState<number | null>(null);
 
@@ -34,6 +36,13 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
 
   const toY = (value: number) => TOP + ((max - value) / span) * HEIGHT;
   const zeroY = toY(0);
+
+  /** X position (0..100) of a given week number in the chart's coordinate space. */
+  const weekX = (weekNumber: number) => {
+    const index = weeks.findIndex((w) => w.week_number === weekNumber);
+    if (index === -1 || weeks.length <= 1) return 0;
+    return (index / (weeks.length - 1)) * 100;
+  };
 
   const points = balances.map((value, index) => ({
     x: weeks.length > 1 ? (index / (weeks.length - 1)) * 100 : 0,
@@ -213,13 +222,25 @@ export function CashForecastChart({ weeks }: CashForecastChartProps) {
               ))}
             </svg>
 
-            {/* Cash-out pill near the zero line. */}
-            {cashOutWeek ? (
+                          {/* Cash-out pill at the cash-out week's x position on the zero line. */}
+            {((cashOutWeekAfter ?? cashOutWeek) != null) ? (
               <div
-                className="absolute left-0.5 z-10"
-                style={{ top: `${zeroY}%`, transform: "translateY(-50%)" }}
+                className="absolute z-10"
+                style={{
+                  left: `${weekX(cashOutWeekAfter ?? (cashOutWeek ?? 0))}%`,
+                  top: `${zeroY}%`,
+                  transform: "translate(-50%, -50%)",
+                  transition: "left 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
               >
-                <HudPill>CASH-OUT WEEK {cashOutWeek}</HudPill>
+                <HudPill className="whitespace-nowrap">
+                  CASH-OUT WEEK {cashOutWeekAfter ?? cashOutWeek}
+                </HudPill>
+                {(cashOutWeekBefore ?? cashOutWeek) !== (cashOutWeekAfter ?? cashOutWeek) ? (
+                  <span className="block mt-1 font-mono text-[8px] uppercase tracking-[0.2em] text-white/60">
+                    was week {cashOutWeekBefore ?? cashOutWeek}
+                  </span>
+                ) : null}
               </div>
             ) : null}
 
